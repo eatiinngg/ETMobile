@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>遊戲房</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123a7c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="開一間房，朋友各用自己的手機連線玩牌。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23123a7c'/%3E%3Cpath d='M16 5c6 7 10 9 10 14a5 5 0 0 1-9 3l2 6h-6l2-6a5 5 0 0 1-9-3c0-5 4-7 10-14z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--cloth:#123a7c;--deep:#0b2656;--ink:#fff;--soft:#c3d3f2;--red:#d8232f;--green:#1c8f55;--gold:#ffd23f;--card:#fffdf8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--cloth);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--deep);font-weight:600;cursor:pointer}
+button.go{background:var(--gold);color:#1c1600}
+button:disabled{opacity:.4;cursor:default}
+button.link{background:none;padding:0 8px;min-height:44px;color:var(--soft);font-weight:500}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+svg.suit{width:1em;height:1em;fill:currentColor;display:block}
+.bag{height:calc(14px + env(safe-area-inset-top));flex:none;background:repeating-linear-gradient(90deg,var(--red) 0 14px,#fff 14px 17px,#2357b8 17px 31px,#fff 31px 34px,var(--green) 34px 48px,#fff 48px 51px)}
+
+/* 首頁 */
+#home{min-height:100%;display:flex;flex-direction:column}
+.hero{flex:1 1 250px;display:grid;place-items:center;overflow:hidden;padding-top:22px}
+.fan{position:relative;width:300px;height:230px;--w:104px}
+.fan .card{position:absolute;left:98px;top:32px;transform-origin:50% 135%;transform:rotate(var(--a))}
+.panel{width:min(100%,460px);margin:0 auto;padding:8px 20px calc(24px + env(safe-area-inset-bottom));display:grid;gap:12px}
+h1{font-size:44px;line-height:1.05;margin:0;font-weight:800}
+p{margin:0}
+.soft{color:var(--soft)}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+input{height:50px;width:100%;border:2px solid #ffffff3d;border-radius:12px;background:var(--deep);padding:0 14px;color:#fff;font-size:17px}
+#code{text-transform:uppercase;letter-spacing:.12em}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.join{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.err{background:#fff;color:#a3121d;border-radius:10px;padding:10px 14px;font-weight:600}
+details{border-top:1px solid #ffffff2e;padding-top:6px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--soft);font-weight:600}
+details ul{margin:0;padding-left:1.2em;font-size:15px;color:var(--soft)}
+details li{margin-bottom:5px}
+
+/* 房間 */
+.games{display:flex;gap:8px;flex-wrap:wrap}
+.games button{flex:1;min-width:130px;border:3px solid transparent;line-height:1.25;padding:8px}
+.games button[aria-pressed=true]{border-color:var(--gold);opacity:1}
+.games small{display:block;font-weight:500;color:var(--soft)}
+.code{font:700 52px/1.1 Georgia,serif;letter-spacing:.1em;overflow-wrap:anywhere}
+.seats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.seats li{display:flex;align-items:center;gap:10px;min-height:52px;background:var(--deep);border-radius:12px;padding:4px 6px 4px 14px}
+.seats li span:first-child{flex:1;font-weight:600}
+.seats li.none{background:none;border:2px dashed #ffffff3d;color:var(--soft)}
+
+/* 結算 */
+.end{overflow-y:auto;height:100%}
+.end table{width:100%;border-collapse:collapse}
+.end td,.end th{padding:10px 4px;border-bottom:1px solid #ffffff2e;text-align:right;font-variant-numeric:tabular-nums}
+.end td:first-child,.end th:first-child{text-align:left}.end th{font-size:14px;color:var(--soft);font-weight:500}
+.end .left td{padding-top:0;text-align:left}.end tr.has td{border:0;padding-bottom:4px}
+[hidden]{display:none!important}
+@media(min-width:760px){.hero .fan{transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="big-two/style.css">
+</head>
+<body>
+<main id="home" hidden>
+  <div class="bag"></div>
+  <div class="hero" aria-hidden="true"><div class="fan" id="fan"></div></div>
+  <div class="panel">
+    <h1>遊戲房</h1>
+    <p class="soft">開一間房，朋友各用自己的手機加入。進房後再選遊戲。</p>
+    <p class="err" id="err" role="alert" hidden></p>
+    <label>你的名字<input id="name" maxlength="10" autocomplete="nickname" placeholder="朋友看到的名字"></label>
+    <button class="go" id="create">開一間房</button>
+    <div class="join"><label>房間代碼<input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="join">加入</button></div>
+    <div id="rules"></div>
+  </div>
+</main>
+<main id="app"></main>
+<script>
+// 小型儲存：重新整理或手機把分頁關掉後，還能回到同一間房。
+globalThis.Store = {
+  get(k) { try { return JSON.parse(localStorage.getItem('gameroom.' + k)); } catch { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem('gameroom.' + k) : localStorage.setItem('gameroom.' + k, JSON.stringify(v)); } catch {} }
+};
+</script>
+<!-- 新增遊戲：在這裡載入它的檔案 -->
+<script src="big-two/rules.js"></script>
+<script src="big-two/game.js"></script>
+<script src="big-two/ui.js"></script>
+<script src="kittens/rules.js"></script>
+<script src="net.js"></script>
+<script src="room.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id), app = $('app');
+  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  let room = null, view = null, me = null, drawn = '', note = '', noteAt = 0, turnKey = '', lock = null;
+
+  $('fan').innerHTML = Games.bigtwo.ui.fan();
+  $('rules').innerHTML = Object.values(Games).filter(g => g.ui).map(g => `<details><summary>${g.name}的規則</summary><ul>${g.ui.rules.map(r => `<li>${r}</li>`).join('')}</ul></details>`).join('');
+
+  function home(error) {
+    room = view = null; drawn = ''; app.innerHTML = '';
+    $('home').hidden = false;
+    $('err').hidden = !error; $('err').textContent = error || '';
+    release();
+  }
+  async function identity() {
+    if (!globalThis.crypto?.subtle) throw Error('這個瀏覽器不支援加密連線，請用 Safari 或 Chrome 開啟。');
+    me = Store.get('me');
+    if (!me) Store.set('me', me = await Net.newIdentity());
+  }
+  async function enter(kind, code, saved) {
+    if (room) return;
+    const name = Room.cleanName($('name').value);
+    if ($('name').value.trim()) Store.set('name', name);
+    try { await identity(); } catch (e) { return home(e.message); }
+    if (room) return;
+    $('home').hidden = true;
+    if (kind === 'host') room = new Room.Host(me, name, show, saved);
+    else room = new Room.Guest(me, name, code, show, msg => { clearHash(); home(msg); }, why => say(why));
+    keepAwake();
+  }
+  const clearHash = () => history.replaceState(null, '', location.pathname + location.search);
+  function quit() { room.leave(); clearHash(); home(); }
+
+  // 房主螢幕一關，牌局就停了，所以盡量讓螢幕保持亮著。
+  async function keepAwake() { try { lock ||= await navigator.wakeLock.request('screen'); lock.onrelease = () => { lock = null; }; } catch {} }
+  function release() { lock?.release().catch(() => {}); lock = null; }
+
+  // 房主可能已經更新到有新遊戲的版本，而這支手機還開著舊網頁。
+  const playable = v => Object.hasOwn(Games, v.game) && Games[v.game].ui;
+  function show(v) {
+    // 建構房間時第一次畫面會比 room 變數先到，延到下一刻再畫。
+    if (!room) return queueMicrotask(() => room && show(v));
+    view = v;
+    const key = v.phase + v.step, fresh = key !== turnKey, ui = v.game && playable(v);
+    if (fresh) {
+      if (ui && v.phase === 'play' && v.g.turn === v.seat) navigator.userActivation?.hasBeenActive && navigator.vibrate?.(60);
+      turnKey = key; note = '';
+    }
+    if (ui) ui.update(v, fresh);
+    draw();
+  }
+  function draw() {
+    const v = view;
+    if (!v || !room) return;
+    const html = v.phase === 'joining' ? joining(v) : !playable(v) ? outdated(v) : v.phase === 'lobby' ? lobby(v) : v.phase === 'play' ? playable(v).table(v, context()) : over(v);
+    if (html === drawn) return;
+    const at = document.activeElement?.dataset, scroll = app.firstElementChild?.scrollTop;
+    const focus = at?.do && `[data-do="${at.do}"]` + (at.c ? `[data-c="${at.c}"]` : '');
+    app.innerHTML = drawn = html;
+    app.style.height = '100%';
+    if (scroll) app.firstElementChild.scrollTop = scroll;
+    if (focus) app.querySelector(focus)?.focus({ preventScroll: true });
+  }
+  const net = v => !v.linked ? '連線中…' : v.hostAway ? '等房主回來…' : '';
+  const page = (html, top) => `<div class="end"><div class="bag"></div><div class="panel" style="padding-top:${top}px">${html}</div></div>`;
+
+  function joining(v) {
+    const msg = !v.linked ? '正在連線…' : v.hostAway ? '找不到這間房。確認代碼，並請房主把遊戲畫面開著。' : '正在找房間…';
+    return page(`<p class="soft">房間代碼</p><p class="code">${esc(v.code)}</p><p>${msg}</p><button data-do="quit">返回</button>`, 32);
+  }
+  const outdated = () => page('<p>房主選的遊戲，這支手機的網頁還沒更新到。請重新整理。</p><button class="go" data-do="reload">重新整理</button><button class="link" data-do="quit">離開</button>', 32);
+  function lobby(v) {
+    const game = Games[v.game], n = v.players.length;
+    const seats = Array.from({ length: Math.max(game.max, n) }, (_, i) => {
+      const p = v.players[i];
+      if (!p) return '<li class="none"><span>空位</span></li>';
+      const tag = i === v.seat ? '你' : i === 0 ? '房主' : p.bot ? '電腦' : p.on ? '' : '離線';
+      return `<li><span>${esc(p.name)}</span><span class="soft">${tag}${p.score ? ' ' + p.score + ' 分' : ''}</span>${v.isHost && i ? `<button class="link" data-do="remove" data-i="${i}" aria-label="移除 ${esc(p.name)}">移除</button>` : ''}</li>`;
+    }).join('');
+    const games = Object.values(Games).map(g => `<button data-do="pick" data-c="${g.id}" aria-pressed="${g === game}" ${v.isHost && g.ui ? '' : 'disabled'}>${g.name}<small>${g.ui ? `${g.min} 到 ${g.max} 人` : '製作中'}</small></button>`).join('');
+    return page(`<p class="soft">房間代碼</p><p class="code">${esc(v.code)}</p>
+      <button data-do="share">${esc(note) || '把邀請連結傳給朋友'}</button>
+      <div class="games" role="group" aria-label="選遊戲">${games}</div>
+      <ul class="seats">${seats}</ul>
+      ${v.isHost ? `<div class="row"><button data-do="bot" ${n >= game.max ? 'disabled' : ''}>加一個電腦</button><button class="go" data-do="deal" ${n < game.min ? 'disabled' : ''}>發牌</button></div>
+      <p class="soft">你的手機負責發牌，玩的時候請讓畫面開著。</p>` : '<p>等房主發牌。</p>'}
+      <p class="soft" role="status">${net(v)}</p>
+      <button class="link" data-do="quit">${v.isHost ? '收掉這間房' : '離開'}</button>`, 24);
+  }
+  function over(v) {
+    const ui = playable(v), list = v.players.map((p, i) => ({ ...p, i, more: ui.detail ? ui.detail(v, i) : '' })).sort((a, b) => b.score - a.score), won = v.g.winner;
+    return page(`<h1>${won === v.seat ? '你贏了' : esc(v.players[won].name) + ' 贏了'}</h1>
+      <table><thead><tr><th>第 ${v.round} 局</th><th>這局</th><th>總分</th></tr></thead><tbody>${list.map(p => `<tr class="${p.more ? 'has' : ''}"><td>${p.i === v.seat ? '你' : esc(p.name)}</td><td>${p.gain > 0 ? '+' : ''}${p.gain}</td><td><strong>${p.score}</strong></td></tr>${p.more ? `<tr class="left"><td colspan="3">${p.more}</td></tr>` : ''}`).join('')}</tbody></table>
+      ${v.isHost ? '<button class="go" data-do="deal">再來一局</button><button data-do="lobby">回房間換人或換遊戲</button>' : '<p>等房主開下一局。</p>'}
+      <p class="soft" role="status">${net(v)}</p><button class="link" data-do="quit">${v.isHost ? '收掉這間房' : '離開'}</button>`, 28);
+  }
+  function say(t, ms = 2500) {
+    note = t; const at = noteAt = Date.now(); draw();
+    setTimeout(() => { if (noteAt === at) { note = ''; draw(); } }, ms);
+  }
+  // 交給各遊戲畫面使用的東西。
+  const ASK = '再按一次就離開';
+  const context = () => ({
+    view, esc, say, draw, clear() { note = ''; draw(); },
+    status: net(view) || esc(note),
+    leave: `<button class="link" data-do="ask">${note === ASK ? '確定離開' : '離開'}</button>`,
+    send(move) { const why = room.play(move); if (why) say(why); return !why; }
+  });
+
+  const actions = {
+    quit, reload() { location.reload(); },
+    ask() { if (note === ASK) { note = ''; quit(); } else say(ASK, 3500); },
+    bot() { room.addBot(); }, deal() { room.deal(); }, lobby() { room.lobby(); },
+    remove(b) { room.remove(+b.dataset.i); },
+    pick(b) { const why = room.pick(b.dataset.c); if (why) say(why); },
+    async share() {
+      const url = location.origin + location.pathname + '#' + view.code;
+      try {
+        if (navigator.share) return await navigator.share({ title: '遊戲房', text: `來玩${Games[view.game].name}，房間代碼 ${view.code}`, url });
+        await navigator.clipboard.writeText(url); say('已複製邀請連結');
+      } catch (e) { if (e.name !== 'AbortError') say('請朋友輸入上面的代碼'); }
+    }
+  };
+  app.addEventListener('click', e => {
+    const b = e.target.closest('button[data-do]');
+    if (!b || !room) return;
+    const k = b.dataset.do;
+    if (actions[k]) actions[k](b); else playable(view).actions[k](context(), b);
+  });
+
+  $('create').onclick = () => enter('host');
+  const join = () => {
+    const code = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length !== 6) return home('房間代碼是 6 個英文字母或數字。');
+    enter('guest', code);
+  };
+  $('join').onclick = join;
+  $('code').onkeydown = e => { if (e.key === 'Enter') join(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && room) { room.wake(); keepAwake(); } });
+  addEventListener('online', () => room?.wake());
+  addEventListener('resize', draw);
+
+  // 開啟時：先回到還沒結束的那間房，否則把邀請連結裡的代碼填好。
+  $('name').value = Store.get('name') || '';
+  const linked = () => (location.hash.slice(1).toUpperCase().match(/^[A-Z0-9]{6}$/) || [''])[0];
+  const hosted = Store.get('host'), seated = Store.get('guest'), code = linked();
+  if (hosted && (!code || code === hosted.code)) enter('host', null, hosted);
+  else if (seated && (!code || code === seated.code)) enter('guest', seated.code);
+  else home();
+  $('code').value = code;
+  if (code && !$('home').hidden) $('name').focus();
+  addEventListener('hashchange', () => { if (!room) { $('code').value = linked(); } });
+}
+</script>
+</body>
+</html>

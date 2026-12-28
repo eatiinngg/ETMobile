@@ -153,5 +153,5 @@
   }
 
   const api = { RANKS, SUITS, NAMES, rank, suit, cardName, classify, beats, legalPlays, botPlay, deal, act, check, penalty, settle };
-  if (typeof module !== 'undefined') module.exports = api; else root.Rules = api;
+  if (typeof module !== 'undefined') module.exports = api; else root.BigTwo = api;
 })(globalThis);

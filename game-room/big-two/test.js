@@ -1,4 +1,4 @@
-// 執行：node big-two/test.js
+// 執行：node game-room/big-two/test.js
 const assert = require('assert'), R = require('./rules.js');
 const S = { c: 0, d: 1, h: 2, s: 3 };
 const cards = t => t.split(' ').map(x => R.RANKS.indexOf(x.slice(0, -1)) * 4 + S[x.slice(-1)]);
