@@ -5,7 +5,7 @@
 | 遊戲 | 資料夾 | 狀態 |
 |---|---|---|
 | 大老二 | `big-two/` | 可以玩，2 到 4 人 |
-| 爆炸貓 | `kittens/` | 規則與電腦玩家完成，畫面還沒做，2 到 5 人 |
+| 爆炸貓 | `kittens/` | 可以玩，2 到 5 人 |
 
 - `index.html`：首頁、房間、結算
 - `net.js`：連線。兩個公開 MQTT 中繼站（EMQX、HiveMQ）同時使用，內容以 ECDH + AES-GCM 加密
@@ -28,7 +28,7 @@
 | `bot(view, random, 座位)` | 電腦玩家的動作，離線代打也用它 |
 | `over(g)` `gain(g)` | 結束了沒、每人這局得幾分 |
 | `window(g)` `expire(g, random)` | 選用。需要限時等待時回傳毫秒數；時間到時結算 |
-| `ui` | 畫面：`update` `table` `actions` `rules`，`detail` 選用，參考 `big-two/ui.js`。沒有 `ui` 的遊戲在房間裡顯示「製作中」 |
+| `ui` | 畫面：`update` `table` `actions` `rules`，`detail`（結算補充）和 `drawn`（畫面換新後）選用，參考 `big-two/ui.js`。沒有 `ui` 的遊戲在房間裡顯示「製作中」 |
 
 ## 限制
 
