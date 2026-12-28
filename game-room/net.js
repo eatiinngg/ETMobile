@@ -2,7 +2,7 @@
 // 同時連兩個中繼站、訊息各送一份，其中一個掛掉仍可繼續；重複的由序號濾掉。
 // 每位玩家和房主之間用 ECDH 換出的金鑰加密，中繼站和其他玩家都看不到你的手牌。
 (function (root) {
-  const BROKERS = root.BIGTWO_BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const BROKERS = root.ROOM_BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
   const enc = new TextEncoder(), dec = new TextDecoder();
   const b64 = u8 => { let s = ''; for (const x of u8) s += String.fromCharCode(x); return btoa(s); };
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -92,8 +92,8 @@
     return { id: randomId(8), pub: b64(new Uint8Array(await crypto.subtle.exportKey('raw', k.publicKey))), key: await crypto.subtle.exportKey('jwk', k.privateKey) };
   }
   async function roomTopic(code) {
-    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('etmobile-bigtwo-1:' + code)));
-    return 'etbig2/' + [...h.subarray(0, 12)].map(x => x.toString(16).padStart(2, '0')).join('');
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('etmobile-room-1:' + code)));
+    return 'etroom/' + [...h.subarray(0, 12)].map(x => x.toString(16).padStart(2, '0')).join('');
   }
 
   // 一條頻道：host 收 <room>/h，玩家收 <room>/c/<id>。
