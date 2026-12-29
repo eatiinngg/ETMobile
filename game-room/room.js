@@ -138,13 +138,18 @@
       this.s.players.splice(i, 1);
       this.changed();
     }
-    deal() {
+    // saved：有存檔的遊戲可以從存檔接著玩。成功回傳 null，失敗回傳原因。
+    deal(saved) {
       const { s } = this;
-      if (s.phase === 'play') return;
+      if (s.phase === 'play') return '已經開始了';
       s.players = s.players.filter(p => !p.left);
-      if (s.players.length < this.game.min) return this.toLobby(), this.changed();
-      s.round++; s.g = this.game.deal(s.players.length, random); s.phase = 'play'; s.gain = null;
+      if (s.players.length < this.game.min) return this.toLobby(), this.changed(), '人數不夠';
+      const who = s.players.map(p => ({ name: p.name, bot: !!p.bot }));
+      const g = saved ? this.game.load(saved, s.players.length, random, who) : this.game.deal(s.players.length, random, who);
+      if (!g) return '這個存檔讀不出來';
+      s.round++; s.g = g; s.phase = 'play'; s.gain = null;
       this.changed();
+      return null;
     }
     toLobby() { Object.assign(this.s, { phase: 'lobby', g: null, gain: null }); this.s.players = this.s.players.filter(p => !p.left); }
     lobby() { this.toLobby(); this.changed(); }
