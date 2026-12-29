@@ -16,8 +16,8 @@
   const flat = v => ({ ...v, ...v.g, players: v.players.map((p, i) => ({ ...p, ...v.g.players[i] })) });
 
   function foe(v, i, { esc }) {
-    const p = v.players[i], st = !p.on ? '離線' : p.act === 'pass' ? 'Pass' : v.turn === i ? '思考中' : v.by === i ? '最後出牌' : '';
-    return `<div class="foe${v.turn === i ? ' turn' : ''}${p.left <= 3 ? ' few' : ''}"><strong>${esc(p.name)}</strong><div class="n">${p.left}<small> 張</small></div><div class="st">${st}</div></div>`;
+    const p = v.players[i], st = p.place ? '出完了' : !p.on ? '離線' : p.act === 'pass' ? 'Pass' : v.turn === i ? '思考中' : v.by === i ? '最後出牌' : '';
+    return `<div class="foe${v.turn === i ? ' turn' : ''}${!p.place && p.left <= 3 ? ' few' : ''}"><strong>${esc(p.name)}</strong><div class="n">${p.place ? `<small>第 </small>${p.place}<small> 名</small>` : `${p.left}<small> 張</small>`}</div><div class="st">${st}</div></div>`;
   }
   function rows(v) {
     const hand = [...v.hand].sort(bySuit ? (a, b) => (a & 3) - (b & 3) || a - b : (a, b) => a - b);
@@ -38,9 +38,9 @@
     },
     table(room, ctx) {
       const { esc, status, leave } = ctx, v = flat(room);
-      const n = v.players.length, foes = Array.from({ length: n - 1 }, (_, k) => (v.seat + 1 + k) % n), mine = v.turn === v.seat;
+      const n = v.players.length, foes = Array.from({ length: n - 1 }, (_, k) => (v.seat + 1 + k) % n), mine = v.turn === v.seat, me = v.players[v.seat];
       const sel = [...picked], why = sel.length ? R.check(sel, v.table, mine ? v.must : null) : '', combo = sel.length ? R.classify(sel) : null;
-      const tip = status || (v.busy ? '送出中…' : !mine ? `等 ${esc(v.players[v.turn].name)} 出牌` :
+      const tip = status || (v.busy ? '送出中…' : !mine ? `${me.place ? `你第 ${me.place} 名，` : me.act === 'pass' ? '你這輪已 pass，' : ''}等 ${esc(v.players[v.turn].name)} 出牌` :
         sel.length ? why || R.NAMES[combo.type] : v.must != null ? `你先出，要包含${R.cardName(v.must)}` : v.table ? '輪到你了' : '你領出，想出什麼都可以');
       const pile = v.table ? `<div class="pile">${v.table.map(card).join('')}</div><p class="say">${v.by === v.seat ? '你' : esc(v.players[v.by].name)}出的${R.NAMES[R.classify(v.table).type]}</p>` : `<p class="say">桌上沒有牌</p>`;
       const can = mine && !v.busy;
@@ -51,8 +51,8 @@
       <section class="me${mine ? ' turn' : ''}" aria-label="你的手牌"><div class="tip" role="status">${tip}</div>${rows(v)}
       <div class="acts"><button data-do="sort">${bySuit ? '照點數' : '照花色'}</button><button data-do="hint" ${can ? '' : 'disabled'}>提示</button><button data-do="pass" ${can && v.table ? '' : 'disabled'}>Pass</button><button class="go" data-do="play" ${can && sel.length && !why ? '' : 'disabled'}>出牌</button></div></section></div>`;
     },
-    // 結算表裡每位玩家下面的補充：剩下的牌。
-    detail(v, i) { const h = v.g.players[i].hand; return h && h.length ? `<div class="minis">${h.map(card).join('')}</div>` : ''; },
+    // 結算表裡每位玩家下面的補充：名次，和最後一名剩下的牌。
+    detail(v, i) { const { hand, place } = v.g.players[i]; return `<span class="soft">第 ${place} 名</span>${hand && hand.length ? `<div class="minis">${hand.map(card).join('')}</div>` : ''}`; },
     actions: {
       card(ctx, b) { const c = +b.dataset.c; picked.has(c) ? picked.delete(c) : picked.add(c); hint = -1; ctx.clear(); },
       sort(ctx) { bySuit = !bySuit; ctx.draw(); },
@@ -73,8 +73,9 @@
       '順子 23456 最大，接著 10JQKA，最小是 A2345。JQKA2 不算。',
       '鐵支可以壓任何非鐵支的牌，同花順可以壓鐵支。',
       '拿到最小牌（通常是梅花 3）的人先出，第一手要包含那張牌。',
-      'pass 之後，同一輪再輪到你時仍然可以出。其他人都連續 pass，就由最後出牌的人領出。',
+      'pass 之後，這輪就不能再出，要等其他人都 pass、新的一輪開始。新的一輪由最後出牌的人領出；他如果已經出完，由他的下一位領出。',
+      '有人出完後，其他人繼續打，直到只剩一個人手上有牌，排出全部名次。',
       '2 人各 13 張；3 人各 17 張，多的 1 張給拿到最小牌的人；4 人各 13 張。',
-      '輸家剩 1 張扣 1 分，剩 10 張以上加倍，手上每有一張 2 再加倍。扣的分都給贏家。']
+      '依名次給分：4 人是 +3、+1、-1、-3；3 人是 +2、0、-2；2 人是 +1、-1。']
   };
 })(globalThis);

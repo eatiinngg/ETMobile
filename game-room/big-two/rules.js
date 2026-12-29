@@ -96,6 +96,7 @@
     return d;
   }
 
+  // 牌局狀態：acts 是這輪各人的動作，pass 的人要等下一輪；ranks 是出完牌的先後；全部名次排定後才有 winner（第一名）。
   // 發牌：4 人、2 人各 13 張；3 人各 17 張，剩下那張給拿到最小牌的人。最小牌的持有者先出，且首手要含那張牌。
   function deal(n, random) {
     const deck = shuffle(random), each = n === 3 ? 17 : 13;
@@ -104,20 +105,17 @@
     if (n === 3) hands[lowestHolder()].push(deck[51]);
     hands.forEach(h => h.sort(byCard));
     const turn = lowestHolder();
-    return { hands, turn, must: hands[turn][0], table: null, by: null, passes: 0, acts: hands.map(() => null), winner: null };
+    return { hands, turn, must: hands[turn][0], table: null, by: null, acts: hands.map(() => null), ranks: [], winner: null };
   }
 
   // 檢查並套用一個動作，成功回傳 null，失敗回傳原因。cards 為 null 代表 pass。
   function act(g, seat, cards) {
     if (g.winner != null) return '這局已經結束';
     if (g.turn !== seat) return '還沒輪到你';
-    const n = g.hands.length;
     if (!cards) {
       if (!g.table) return '你是領出的人，不能 pass';
       g.acts[seat] = 'pass';
-      g.passes++;
-      g.turn = (seat + 1) % n;
-      if (g.passes >= n - 1) { g.table = null; g.turn = g.by; g.by = null; g.passes = 0; g.acts = g.hands.map(() => null); }
+      next(g, seat);
       return null;
     }
     if (!Array.isArray(cards) || !cards.every(c => g.hands[seat].includes(c))) return '你沒有這些牌';
@@ -125,10 +123,24 @@
     if (why) return why;
     g.hands[seat] = g.hands[seat].filter(c => !cards.includes(c));
     g.table = [...cards].sort(byCard);
-    g.by = seat; g.passes = 0; g.must = null; g.acts[seat] = 'play';
-    if (!g.hands[seat].length) g.winner = seat;
-    else { g.turn = (seat + 1) % n; g.acts[g.turn] = null; }
+    g.by = seat; g.must = null; g.acts[seat] = 'play';
+    if (!g.hands[seat].length) {
+      g.ranks = [...(g.ranks || []), seat];
+      const left = g.hands.flatMap((h, i) => (h.length ? [i] : []));
+      if (left.length === 1) { g.ranks.push(left[0]); g.winner = g.ranks[0]; return null; }
+    }
+    next(g, seat);
     return null;
+  }
+
+  // 輪到下一位還有牌、這輪也還沒 pass 的人。除了最後出牌的人都 pass 了，這輪就結束，由他領出；
+  // 他如果已經出完，改由他的下一位還有牌的人領出。
+  function next(g, seat) {
+    const n = g.hands.length, after = s => Array.from({ length: n }, (_, k) => (s + 1 + k) % n).filter(i => g.hands[i].length);
+    const turn = after(seat).find(i => i !== g.by && g.acts[i] !== 'pass');
+    if (turn !== undefined) { g.turn = turn; g.acts[turn] = null; return; }
+    g.turn = g.hands[g.by].length ? g.by : after(g.by)[0];
+    g.table = null; g.by = null; g.acts = g.hands.map(() => null);
   }
 
   // 這幾張能不能出；能就回傳 null，不能就回傳給玩家看的原因。
@@ -143,15 +155,12 @@
     return null;
   }
 
-  // 剩一張扣一分；剩 10 張以上加倍；手上每有一張 2 再加倍。贏家拿走全部扣分。
-  function penalty(hand) {
-    return hand.length * (hand.length >= 10 ? 2 : 1) * 2 ** hand.filter(c => rank(c) === 12).length;
-  }
+  // 依名次給分，每差一名差 2 分，加起來是 0：4 人是 +3、+1、-1、-3，3 人是 +2、0、-2，2 人是 +1、-1。
   function settle(g) {
-    const lose = g.hands.map(penalty), total = sum(lose);
-    return lose.map((x, i) => (i === g.winner ? total : -x || 0));
+    const n = g.hands.length;
+    return g.hands.map((_, i) => n - 1 - 2 * g.ranks.indexOf(i));
   }
 
-  const api = { RANKS, SUITS, NAMES, rank, suit, cardName, classify, beats, legalPlays, botPlay, deal, act, check, penalty, settle };
+  const api = { RANKS, SUITS, NAMES, rank, suit, cardName, classify, beats, legalPlays, botPlay, deal, act, check, settle };
   if (typeof module !== 'undefined') module.exports = api; else root.BigTwo = api;
 })(globalThis);
