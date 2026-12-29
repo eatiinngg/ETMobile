@@ -84,6 +84,7 @@ details li{margin-bottom:5px}
 </style>
 <link rel="stylesheet" href="big-two/style.css">
 <link rel="stylesheet" href="kittens/style.css">
+<link rel="stylesheet" href="quest/style.css">
 </head>
 <body>
 <main id="home" hidden>
@@ -113,6 +114,10 @@ globalThis.Store = {
 <script src="big-two/ui.js"></script>
 <script src="kittens/rules.js"></script>
 <script src="kittens/ui.js"></script>
+<script src="dice.js"></script>
+<script src="quest/story.js"></script>
+<script src="quest/rules.js"></script>
+<script src="quest/ui.js"></script>
 <script src="net.js"></script>
 <script src="room.js"></script>
 <script>
@@ -200,14 +205,18 @@ globalThis.Store = {
     return page(`<p class="soft">房間代碼</p><p class="code">${esc(v.code)}</p>
       <button data-do="share">${esc(note) || '把邀請連結傳給朋友'}</button>
       <div class="games" role="group" aria-label="選遊戲">${games}</div>
+      ${game.ui.lobby ? game.ui.lobby(v, esc) : ''}
       <ul class="seats">${seats}</ul>
-      ${v.isHost ? `<div class="row"><button data-do="bot" ${n >= game.max ? 'disabled' : ''}>加一個電腦</button><button class="go" data-do="deal" ${n < game.min ? 'disabled' : ''}>發牌</button></div>
-      <p class="soft">你的手機負責發牌，玩的時候請讓畫面開著。</p>` : '<p>等房主發牌。</p>'}
+      ${v.isHost ? `<div class="row"><button data-do="bot" ${n >= game.max ? 'disabled' : ''}>加一個電腦</button><button class="go" data-do="deal" ${n < game.min ? 'disabled' : ''}>${game.ui.start || '發牌'}</button></div>
+      <p class="soft">${game.ui.hint || '你的手機負責發牌，玩的時候請讓畫面開著。'}</p>` : `<p>等房主${game.ui.start || '發牌'}。</p>`}
       <p class="soft" role="status">${net(v)}</p>
       <button class="link" data-do="quit">${v.isHost ? '收掉這間房' : '離開'}</button>`, 24);
   }
   function over(v) {
-    const ui = playable(v), list = v.players.map((p, i) => ({ ...p, i, more: ui.detail ? ui.detail(v, i) : '' })).sort((a, b) => b.score - a.score), won = v.g.winner;
+    const ui = playable(v);
+    if (ui.over) return page(`${ui.over(v, esc)}${v.isHost ? '<button class="go" data-do="lobby">回房間</button>' : '<p>等房主回房間。</p>'}
+      <p class="soft" role="status">${net(v)}</p><button class="link" data-do="quit">${v.isHost ? '收掉這間房' : '離開'}</button>`, 28);
+    const list = v.players.map((p, i) => ({ ...p, i, more: ui.detail ? ui.detail(v, i) : '' })).sort((a, b) => b.score - a.score), won = v.g.winner;
     return page(`<h1>${won === v.seat ? '你贏了' : esc(v.players[won].name) + ' 贏了'}</h1>
       <table><thead><tr><th>第 ${v.round} 局</th><th>這局</th><th>總分</th></tr></thead><tbody>${list.map(p => `<tr class="${p.more ? 'has' : ''}"><td>${p.i === v.seat ? '你' : esc(p.name)}</td><td>${p.gain > 0 ? '+' : ''}${p.gain}</td><td><strong>${p.score}</strong></td></tr>${p.more ? `<tr class="left"><td colspan="3">${p.more}</td></tr>` : ''}`).join('')}</tbody></table>
       ${v.isHost ? '<button class="go" data-do="deal">再來一局</button><button data-do="lobby">回房間換人或換遊戲</button>' : '<p>等房主開下一局。</p>'}
@@ -223,7 +232,8 @@ globalThis.Store = {
     view, esc, say, draw, clear() { note = ''; draw(); },
     status: net(view) || esc(note),
     leave: `<button class="link" data-do="ask">${note === ASK ? '確定離開' : '離開'}</button>`,
-    send(move) { const why = room.play(move); if (why) say(why); return !why; }
+    send(move) { const why = room.play(move); if (why) say(why); return !why; },
+    start(saved) { return room.deal(saved); }
   });
 
   const actions = {
