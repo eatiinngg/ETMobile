@@ -80,7 +80,7 @@
       }
       if (!p) {
         if (s.phase !== 'lobby') return this.chan.send(id, pub, { error: '這間房已經開打了，等這局結束、房主回到房間再加入。' });
-        if (s.players.length >= this.game.max) return this.chan.send(id, pub, { error: `這間房已經滿 ${this.game.max} 個人了。` });
+        if (s.players.length >= this.game.max) return this.chan.send(id, pub, { error: `${this.game.name}最多 ${this.game.max} 人，這間房滿了。` });
         p = { id, pub, name: cleanName(d.name), scores: {} };
         s.players.push(p); this.seen[id] = Date.now();
         return this.changed();

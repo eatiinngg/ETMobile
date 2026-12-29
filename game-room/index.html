@@ -53,6 +53,25 @@ details li{margin-bottom:5px}
 .seats li span:first-child{flex:1;font-weight:600}
 .seats li.none{background:none;border:2px dashed #ffffff3d;color:var(--soft)}
 
+/* 牌桌：各遊戲共用 */
+#table{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));font-size:14px;color:var(--soft)}
+.foes{display:flex;gap:8px;padding:0 12px;justify-content:center}
+.foe{flex:1;max-width:190px;background:var(--deep);border-radius:12px;padding:8px 8px 7px;text-align:center;border:3px solid transparent}
+.foe.turn{border-color:var(--gold)}
+.foe strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foe .n{font:700 28px/1.15 Georgia,serif}
+.foe .n small{font:500 13px system-ui;color:var(--soft)}
+.foe.few .n{color:var(--gold)}
+.foe .st{font-size:13px;color:var(--soft);min-height:20px;line-height:20px}
+.mid{flex:1 1 130px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px}
+.say{text-align:center;color:var(--soft);font-size:15px}
+.me{flex:none;background:var(--deep);padding:10px max(10px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border-top:4px solid transparent}
+.me.turn{border-color:var(--gold)}
+.tip{min-height:24px;text-align:center;font-weight:600;font-size:15px}
+.acts{display:flex;gap:8px;margin-top:12px;max-width:520px;margin-inline:auto}
+.acts button{flex:1;background:#24508f;padding:0 4px;white-space:nowrap;font-size:15px}.acts .go{flex:1.6;background:var(--gold)}
+
 /* 結算 */
 .end{overflow-y:auto;height:100%}
 .end table{width:100%;border-collapse:collapse}
@@ -64,6 +83,7 @@ details li{margin-bottom:5px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="big-two/style.css">
+<link rel="stylesheet" href="kittens/style.css">
 </head>
 <body>
 <main id="home" hidden>
@@ -92,6 +112,7 @@ globalThis.Store = {
 <script src="big-two/game.js"></script>
 <script src="big-two/ui.js"></script>
 <script src="kittens/rules.js"></script>
+<script src="kittens/ui.js"></script>
 <script src="net.js"></script>
 <script src="room.js"></script>
 <script>
@@ -143,7 +164,7 @@ globalThis.Store = {
       if (ui && v.phase === 'play' && v.g.turn === v.seat) navigator.userActivation?.hasBeenActive && navigator.vibrate?.(60);
       turnKey = key; note = '';
     }
-    if (ui) ui.update(v, fresh);
+    if (ui) ui.update(v, fresh, context);
     draw();
   }
   function draw() {
@@ -155,6 +176,7 @@ globalThis.Store = {
     const focus = at?.do && `[data-do="${at.do}"]` + (at.c ? `[data-c="${at.c}"]` : '');
     app.innerHTML = drawn = html;
     app.style.height = '100%';
+    if (v.phase === 'play') playable(v)?.drawn?.(app);
     if (scroll) app.firstElementChild.scrollTop = scroll;
     if (focus) app.querySelector(focus)?.focus({ preventScroll: true });
   }

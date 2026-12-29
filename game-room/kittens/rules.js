@@ -13,8 +13,8 @@
     kitten: { name: '爆炸貓', count: 4 }, defuse: { name: '拆除', count: 6 }, nope: { name: '拒絕', count: 5 },
     attack: { name: '攻擊', count: 4 }, skip: { name: '跳過', count: 4 }, favor: { name: '索取', count: 4 },
     shuffle: { name: '洗牌', count: 4 }, future: { name: '預知未來', count: 5 },
-    cat1: { name: '貓咪一號', count: 4 }, cat2: { name: '貓咪二號', count: 4 }, cat3: { name: '貓咪三號', count: 4 },
-    cat4: { name: '貓咪四號', count: 4 }, cat5: { name: '貓咪五號', count: 4 }
+    cat1: { name: '壽司貓', count: 4 }, cat2: { name: '紙箱貓', count: 4 }, cat3: { name: '毛線貓', count: 4 },
+    cat4: { name: '西瓜貓', count: 4 }, cat5: { name: '太空貓', count: 4 }
   };
   const TYPES = Object.keys(CARDS), HOLDABLE = TYPES.filter(t => t !== 'kitten');
   const ACTIONS = ['attack', 'skip', 'favor', 'shuffle', 'future'];
@@ -240,7 +240,7 @@
   }
 
   const api = {
-    id: 'kittens', name: '爆炸貓', min: 2, max: 5, CARDS, classify, check,
+    id: 'kittens', name: '爆炸貓', min: 2, max: 5, CARDS, HOLDABLE, NOPE_MS, classify, check, needsTarget,
     deal, act, view, waiting, bot,
     window: g => (g.phase === 'nope' ? NOPE_MS : 0), expire: resolve,
     over: g => g.phase === 'over', gain: g => g.hands.map((_, i) => +(i === g.winner))

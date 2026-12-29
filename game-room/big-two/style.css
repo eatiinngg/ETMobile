@@ -1,4 +1,4 @@
-/* 大老二：牌與牌桌 */
+/* 大老二的牌 */
 .card{position:relative;flex:none;width:var(--w,54px);height:calc(var(--w,54px)*1.42);border:0;border-radius:calc(var(--w,54px)*.13);background:var(--card);color:#15181f;padding:0;min-height:0;box-shadow:0 1px 0 #0003,-2px 1px 5px #0005;font:700 calc(var(--w,54px)*.42)/1 Georgia,"Times New Roman",serif;text-align:left}
 .card.r{color:var(--red)}
 .card b,.card i{position:absolute;font-style:normal;left:9%}
@@ -6,31 +6,14 @@
 .card i{top:39%;font-size:calc(var(--w,54px)*.3)}
 .card em{position:absolute;right:7%;bottom:6%;font-size:calc(var(--w,54px)*.56)}
 
-#table{height:100%;display:flex;flex-direction:column;overflow:hidden}
-.bar{display:flex;align-items:center;justify-content:space-between;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));font-size:14px;color:var(--soft)}
-.foes{display:flex;gap:8px;padding:0 12px;justify-content:center}
-.foe{flex:1;max-width:190px;background:var(--deep);border-radius:12px;padding:8px 8px 7px;text-align:center;border:3px solid transparent}
-.foe.turn{border-color:var(--gold)}
-.foe strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.foe .n{font:700 28px/1.15 Georgia,serif}
-.foe .n small{font:500 13px system-ui;color:var(--soft)}
-.foe.few .n{color:var(--gold)}
-.foe .st{font-size:13px;color:var(--soft);min-height:20px;line-height:20px}
-.mid{flex:1 1 130px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px}
 .pile{display:flex;--w:clamp(48px,15vw,72px)}
 .pile .card+.card{margin-left:-6px}
-.say{text-align:center;color:var(--soft);font-size:15px}
-.me{flex:none;background:var(--deep);padding:10px max(10px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border-top:4px solid transparent}
-.me.turn{border-color:var(--gold)}
-.tip{min-height:24px;text-align:center;font-weight:600;font-size:15px}
 .hand{display:grid;justify-content:center;gap:0;padding-top:16px;--w:clamp(48px,14.5vw,66px)}
 .hand div{display:flex;justify-content:center}
 .hand div+div{margin-top:-6px}
 .hand .card{margin-right:var(--lap);transition:transform .12s}
 .hand .card:last-child{margin-right:0}
 .hand .card.on{transform:translateY(-14px);box-shadow:0 0 0 3px var(--gold),0 4px 8px #0006}
-.acts{display:flex;gap:8px;margin-top:12px;max-width:520px;margin-inline:auto}
-.acts button{flex:1;background:#24508f;padding:0 4px;white-space:nowrap;font-size:15px}.acts .go{flex:1.6;background:var(--gold)}
 .minis{display:flex;flex-wrap:wrap;--w:30px;gap:3px}
 @media(min-width:760px){.hand{--w:68px}}
 @media(max-height:620px){.hand{--w:46px}.mid{min-height:84px}.pile{--w:46px}.foe .st{min-height:0}}
