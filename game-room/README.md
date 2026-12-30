@@ -8,11 +8,12 @@
 | 爆炸貓 | `kittens/` | 可以玩，2 到 5 人 |
 | 修仙冒險 | `quest/` | 可以玩，1 到 4 人合作，可存檔續玩 |
 | 過年紅包保衛戰 | `envelope/` | 可以玩，4 到 7 人，房主先設定人數 |
+| BANG! | `bang/` | 可以玩，4 到 7 人，房主先設定人數 |
 
 - `index.html`：首頁、房間、結算
 - `net.js`：連線。兩個公開 MQTT 中繼站（EMQX、HiveMQ）同時使用，內容以 ECDH + AES-GCM 加密
 - `room.js`：房間。開房的手機是裁判，保管整副牌
-- 規則測試：`node game-room/big-two/test.js`、`node game-room/kittens/test.js`、`node game-room/quest/test.js`、`node game-room/envelope/test.js`、`node game-room/dice-test.js`
+- 規則測試：`node game-room/big-two/test.js`、`node game-room/kittens/test.js`、`node game-room/quest/test.js`、`node game-room/envelope/test.js`、`node game-room/bang/test.js`、`node game-room/dice-test.js`
 - `dice.js`：3D 骰子，任何遊戲都能用。`Dice.create(canvas).roll([{ sides, value, color, ink }])`，點數由呼叫的人決定，停下後不再重畫
 
 整個資料夾是靜態網頁，放到任何 HTTPS 網頁空間就能用。
@@ -54,3 +55,10 @@ This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1
 - 改完牌量執行 `node game-room/envelope/test.js 1000`，會列出電腦對戰時各陣營的勝率和局長。電腦玩法簡單，勝率只適合拿來比較改前改後。
 - 卡圖在 `envelope/img/`，用 Gemini 生成。換圖時牌、身份、牌背用 288×288，`s-` 開頭的小圖示用 96×96，都是 WebP。角色是 `c-代號`（288）和 `s-c-代號`（96）。
 - 角色和能力在 `CHARS`。改能力後執行 `node game-room/envelope/balance.js 人數 局數`，會列出各角色和同身份平均的勝率差。
+
+## BANG!
+
+- 基本版規則：4 到 7 人的身分編制、16 個角色、80 張牌。每張牌的花色和點數寫在 `bang/rules.js` 的 `CARDS`，角色在 `CHARS`。
+- 朋友間自用的非官方版本，沒有使用原版的圖和說明文字。牌和角色目前只有文字，還沒有圖。
+- 和實體牌不同的地方：啤酒桶自動判定；幸運的路克自動用比較好的判定牌；格林機關槍和印地安人由大家同時回應，再照順序扣生命。
+- 執行 `node game-room/bang/test.js 1000` 會列出電腦對戰時各陣營的勝率。
