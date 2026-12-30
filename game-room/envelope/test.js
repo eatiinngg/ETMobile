@@ -3,7 +3,7 @@ const assert = require('assert'), E = require('./rules.js');
 const random = n => Math.floor(Math.random() * n), first = () => 0;
 // 固定牌局：座位 0 是金主且先手。
 const game = (roles, hands, more) => {
-  const g = E.deal(roles.split(' ').length, random), r = roles.split(' ');
+  const g = E.deal(roles.split(' ').length, random, [], { chars: false }), r = roles.split(' ');
   return Object.assign(g, {
     roles: r, max: r.map(x => (x === 'lord' ? 5 : 4)), hp: r.map(x => (x === 'lord' ? 5 : 4)), turn: 0,
     hands: r.map((_, i) => (hands[i] ? hands[i].split(' ') : [])), gear: r.map(() => []), draw: Array(20).fill('near'), discard: []
@@ -17,7 +17,7 @@ const R4 = 'lord debt debt cousin', R5 = 'lord heir debt debt cousin';
 
 // 發牌
 for (let n = 4; n <= 7; n++) {
-  const g = E.deal(n, random, [], { timer: true }), size = E.deck(n).length;
+  const g = E.deal(n, random, [], { timer: true, chars: false }), size = E.deck(n).length;
   assert.equal(g.roles[g.turn], 'lord'); assert.equal(g.roles.length, n);
   g.hands.forEach((h, i) => assert.equal(h.length, g.max[i] + (i === g.turn ? 2 : 0)));
   assert.equal(g.hands.flat().length + g.draw.length, size);
@@ -65,7 +65,7 @@ ok(g, 1, yes); assert.equal(g.hp[1], 1); assert(g.alive[1]); assert.deepEqual(g.
 g = game(R4, ['luck', 'sneak luck']); g.hp[1] = 1; ok(g, 0, play('luck', 1)); assert.equal(E.view(g, 2).roles[1], null); ok(g, 1, skip); ok(g, 1, skip);
 assert(!g.alive[1]); assert.equal(g.hands[0].length, 3); assert.equal(E.view(g, 2).roles[1], 'debt'); no(g, 1, end());
 ok(g, 0, end()); assert.equal(g.turn, 2);
-// 金主誤傷乖孫
+// 金主誤傷帳房
 g = game(R5, ['luck luck far', '']); ok(g, 0, play('far')); g.hp[1] = 1; ok(g, 0, play('luck', 1)); ok(g, 1, skip); assert.deepEqual([g.hands[0], g.gear[0]], [[], []]);
 // 群組一次倒兩人，中間有人保命
 g = game(R5, ['group', '', 'sneak', '', '']); g.hp = [5, 4, 1, 1, 4]; ok(g, 0, play('group')); for (const i of [1, 2, 3, 4]) ok(g, i, skip);
@@ -83,6 +83,30 @@ assert(E.over(g)); no(g, 1, end()); assert(E.view(g, 2).roles.every(Boolean));
 g = game(R4, ['luck luck polite']); g.hp[0] = 2; no(g, 0, end()); no(g, 0, end('sneak')); no(g, 0, end('luck', 'luck')); ok(g, 0, end('luck'));
 g = game(R4, ['luck'], { draw: ['far'], discard: ['horn', 'age'] }); ok(g, 0, end()); assert.equal(g.hands[1].length, 2); assert.equal(g.draw.length, 1); assert.equal(g.discard.length, 0);
 
+// 角色
+const chars = (g, ...c) => Object.assign(g, { chars: c });
+g = E.deal(7, random, [], { chars: true }); assert.equal(g.phase, 'pick'); assert.equal(E.waiting(g).length, 7); assert.equal(E.view(g, 1).chars[0], null);
+no(g, 0, { type: 'pick', char: 'nobody' }); no(g, 0, end());
+for (let i = 0; i < 7; i++) { const o = E.view(g, i).offer; assert(o.length && new Set(o).size === o.length); ok(g, i, { type: 'pick', char: o[0] }); if (i < 6) no(g, i, { type: 'pick', char: o[0] }); }
+assert.notEqual(g.phase, 'pick'); assert.equal(new Set(g.chars).size, 7); assert.deepEqual(E.view(g, 1).chars, g.chars); g.chars.forEach((c, i) => assert.equal(g.max[i], (g.roles[i] === 'lord' ? 5 : 4) - (E.CHARS[c].less || 0)));
+const heal = (...cards) => ({ type: 'heal', cards });
+g = chars(game(R4, ['luck far near']), 'granny'); no(g, 0, heal('far')); g.hp[0] = 2; no(g, 0, heal('age')); no(g, 0, heal('far', 'near'));
+ok(g, 0, heal('far')); assert.equal(g.hp[0], 3); no(g, 0, heal('near')); no(chars(game(R4, ['luck far'], { hp: [1, 1, 1, 1] }), 'toast'), 0, heal('far'));
+// 只剩 2 人：不能主動補紅包，但歸零時仍能保命
+g = chars(game(R4, ['sneak far luck', 'sneak'], { hp: [2, 1, 0, 0], alive: [true, true, false, false] }), 'granny'); no(g, 0, play('sneak')); no(g, 0, heal('far')); ok({ ...structuredClone(g), chars: null }, 0, play('sneak'));
+assert.equal(E.deal(4, random, [], E.options({}, 4)).phase, 'pick');
+ok(g, 0, play('luck', 1)); ok(g, 1, skip); ok(g, 1, yes); assert.equal(g.hp[1], 1);
+assert.equal(E.distance({ alive: all, gear: none, chars: ['gossip'] }, 0, 3), 2); assert.equal(E.distance({ alive: all, gear: none, chars: ['gossip'] }, 3, 0), 3); assert.equal(E.distance({ alive: all, gear: none, chars: ['grandpa'] }, 1, 0), 2);
+g = chars(game(R4, ['luck horn', '']), 0, 'grudge'); ok(g, 0, play('luck', 1)); ok(g, 1, skip); assert.deepEqual([g.hands[0], g.hands[1]], [[], ['horn']]);
+g = chars(game(R4, ['luck', '']), 0, 'otaku'); ok(g, 0, play('luck', 1)); ok(g, 1, skip); assert.equal(g.hands[1].length, 1);
+g = chars(game(R4, ['polite luck', 'luck']), 'sales', 'sales'); ok(g, 0, play('polite', 1)); ok(g, 1, yes); assert.equal(g.hp[1], 4); no(g, 0, play('luck', 1)); assert.deepEqual(g.discard, ['polite', 'luck']);
+g = chars(game(R4, ['luck', '']), 'niece'); ok(g, 0, play('luck', 1)); assert.equal(g.hands[0].length, 1);
+g = chars(game(R4, ['luck luck', '']), 'toast'); ok(g, 0, play('luck', 1)); ok(g, 1, skip); ok(g, 0, play('luck', 1)); ok(g, 1, skip); assert.equal(g.hp[1], 2);
+g = chars(game(R4, ['luck group', 'polite', '', 'polite polite']), 'proud'); ok(g, 0, play('luck', 1)); no(g, 1, yes); ok(g, 1, skip);
+g = chars(game(R4, ['luck', '', '', 'polite polite']), 'proud'); ok(g, 0, play('luck', 3)); ok(g, 3, yes); assert.equal(g.hands[3].length, 0);
+g = chars(game(R4, ['', ''], { draw: ['luck', 'far', 'horn', 'age'] }), 0, 'scholar'); ok(g, 0, end()); assert.equal(g.phase, 'look'); assert.equal(E.view(g, 0).look, null); assert.equal(E.view(g, 1).look.length, 3);
+no(g, 1, end()); no(g, 1, { type: 'keep', back: 'age' }); ok(g, 1, { type: 'keep', back: 'far' }); assert.deepEqual([g.hands[1], g.draw], [['luck', 'horn'], ['far', 'age']]);
+
 // 倒數
 g = game(R4, ['luck', 'polite']); ok(g, 0, play('luck', 1)); assert.equal(E.window(g), 0); g.timer = true; assert.equal(E.window(g), 15000);
 E.expire(g, first); assert.equal(g.hp[1], 3); assert.equal(E.window(g), 0);
@@ -98,12 +122,12 @@ for (let n = 4; n <= 7; n++) {
   const wins = { lord: 0, debt: 0, cousin: 0 }, size = E.deck(n).length;
   let turns = 0, longest = 0;
   for (let i = 0; i < N; i++) {
-    const g = E.deal(n, random, [], { timer: !!random(2) });
+    const g = E.deal(n, random, [], { timer: !!random(2), chars: !!random(2) });
     let steps = 0, rounds = 0;
     while (!E.over(g)) {
       assert(++steps < 5000);
       const seats = E.waiting(g), seat = seats[random(seats.length)], v = E.view(g, seat);
-      assert.equal(g.hands.flat().length + g.gear.flat().length + g.draw.length + g.discard.length, size);
+      assert.equal(g.hands.flat().length + g.gear.flat().length + g.draw.length + g.discard.length + (g.look?.length || 0), size);
       assert(!('hands' in v) && !('draw' in v));
       v.roles.forEach((r, k) => assert.equal(!!r, k === seat || g.roles[k] === 'lord' || !g.alive[k]));
       v.log.forEach((e, k) => { const see = g.log[g.log.length - v.log.length + k].see; if (see && !see.includes(seat)) assert(!('card' in e)); });
@@ -115,6 +139,6 @@ for (let n = 4; n <= 7; n++) {
     }
     wins[g.winner]++; turns += rounds; longest = Math.max(longest, rounds);
   }
-  console.log(`${n} 人局 ${size} 張：金主 ${pct(wins.lord)}、親戚 ${pct(wins.debt)}、堂哥 ${pct(wins.cousin)}，平均 ${Math.round(turns / N)} 個回合，最長 ${longest}`);
+  console.log(`${n} 人局 ${size} 張：金主 ${pct(wins.lord)}、討債集團 ${pct(wins.debt)}、內鬼 ${pct(wins.cousin)}，平均 ${Math.round(turns / N)} 個回合，最長 ${longest}`);
 }
 console.log(`過年紅包保衛戰規則測試通過（含 4 到 7 人各 ${N} 局模擬）`);
