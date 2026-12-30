@@ -7,11 +7,12 @@
 | 大老二 | `big-two/` | 可以玩，2 到 4 人 |
 | 爆炸貓 | `kittens/` | 可以玩，2 到 5 人 |
 | 修仙冒險 | `quest/` | 可以玩，1 到 4 人合作，可存檔續玩 |
+| 過年紅包保衛戰 | `envelope/` | 可以玩，4 到 7 人，房主先設定人數 |
 
 - `index.html`：首頁、房間、結算
 - `net.js`：連線。兩個公開 MQTT 中繼站（EMQX、HiveMQ）同時使用，內容以 ECDH + AES-GCM 加密
 - `room.js`：房間。開房的手機是裁判，保管整副牌
-- 規則測試：`node game-room/big-two/test.js`、`node game-room/kittens/test.js`、`node game-room/quest/test.js`、`node game-room/dice-test.js`
+- 規則測試：`node game-room/big-two/test.js`、`node game-room/kittens/test.js`、`node game-room/quest/test.js`、`node game-room/envelope/test.js`、`node game-room/dice-test.js`
 - `dice.js`：3D 骰子，任何遊戲都能用。`Dice.create(canvas).roll([{ sides, value, color, ink }])`，點數由呼叫的人決定，停下後不再重畫
 
 整個資料夾是靜態網頁，放到任何 HTTPS 網頁空間就能用。
@@ -23,7 +24,7 @@
 | 欄位 | 用途 |
 |---|---|
 | `id` `name` `min` `max` | 代號、名稱、人數 |
-| `deal(人數, random, 玩家)` | 玩家是 `[{ name, bot }]`。回傳新牌局 `g`。要能轉成 JSON，並有 `g.step`，局面每變一次就加 1 |
+| `deal(人數, random, 玩家, 設定)` | 玩家是 `[{ name, bot }]`。回傳新牌局 `g`。要能轉成 JSON，並有 `g.step`，局面每變一次就加 1 |
 | `act(g, 座位, 動作, random)` | 檢查並套用動作，成功回傳 `null`，失敗回傳原因且不能改到 `g`。動作來自網路，不能信任 |
 | `view(g, 座位)` | 這個座位看得到的資料，不能包含別人的手牌。要有 `turn` 和 `winner` |
 | `waiting(g)` | 現在要等哪些座位 |
@@ -31,7 +32,8 @@
 | `over(g)` `gain(g)` | 結束了沒、每人這局得幾分 |
 | `window(g)` `expire(g, random)` | 選用。需要限時等待時回傳毫秒數；時間到時結算 |
 | `load(存檔, 人數, random, 玩家)` | 選用。從存檔接回牌局，讀不出來回傳 `null`。畫面用 `context.start(存檔)` 呼叫 |
-| `ui` | 畫面：`update` `table` `actions` `rules`，`start`（開始按鈕的字）、`hint`（房主提示）、`lobby`（房間裡的補充內容）、`over`（自訂結算，沒有輸贏的遊戲用）、`detail`（結算補充）和 `drawn`（畫面換新後）選用，參考 `big-two/ui.js`。沒有 `ui` 的遊戲在房間裡顯示「製作中」 |
+| `options(設定, 目前人數)` | 選用。房間設定，回傳整理過的合法設定，會放進 `v.opts` 和 `deal`。有 `seats` 時要剛好這麼多人才能開始。畫面用 `context.set({...})` 修改 |
+| `ui` | 畫面：`update` `table` `actions` `rules`，`start`（開始按鈕的字）、`hint`（房主提示）、`lobby`（房間裡的補充內容）、`over`（自訂結算）、`again`（自訂結算也要有「再來一局」）、`detail`（結算補充）和 `drawn`（畫面換新後）選用，參考 `big-two/ui.js`。沒有 `ui` 的遊戲在房間裡顯示「製作中」 |
 
 ## 限制
 
@@ -45,3 +47,8 @@
 - 存檔放在每位玩家手機的瀏覽器裡：進行中的留 5 份，完成的留 10 份。清除瀏覽器資料就會消失。
 
 This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. 規則經過大量簡化和修改。
+
+## 過年紅包保衛戰
+
+- 每種牌在 4、5、6、7 人局的張數寫在 `envelope/rules.js` 開頭的 `CARDS`，身份人數在 `SETUP`，倒數秒數是 `TIMER_MS`。
+- 改完牌量執行 `node game-room/envelope/test.js 1000`，會列出電腦對戰時各陣營的勝率和局長。電腦玩法簡單，勝率只適合拿來比較改前改後。
