@@ -1,27 +1,6 @@
-// 過年紅包保衛戰的畫面。圖都是自己畫的 SVG。
+// 過年紅包保衛戰的畫面。圖在 img/：牌、身份、牌背是 288px，s- 開頭是裝備和身份的小圖示。
 (function (root) {
   const E = root.Games.envelope, { CARDS, TYPES, ROLES, SETUP } = E;
-  const line = (d, c, w = 4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const R = '#c8272d', G = '#d4af37', K = '#3a1512', S = '#f3c9a0';
-  const env = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${R}"/><path d="M${x} ${y + 3}l${w / 2} ${h * .3} ${w / 2}-${h * .3}" fill="none" stroke="#8b1e1e" stroke-width="2"/><circle cx="${x + w / 2}" cy="${y + h * .36}" r="${w * .17}" fill="${G}"/>`;
-  const person = (x, y, c, k = 1) => `<circle cx="${x}" cy="${y}" r="${8 * k}" fill="${S}"/><path d="M${x - 13 * k} ${y + 25 * k}q0-15 ${13 * k}-15t${13 * k} 15z" fill="${c}"/>`;
-  const ART = {
-    luck: `<path d="M32 4 60 32 32 60 4 32z" fill="${R}"/><path d="M32 10 54 32 32 54 10 32z" fill="none" stroke="${G}" stroke-width="2"/>${line('M32 18v28M22 25h20v11H22z', G)}`,
-    polite: `<path d="M22 58V30q0-4 4-4t4 4V14q0-4 4-4t4 4v3q0-4 4-4t4 4v5q0-3 4-3t4 4v18q0 17-16 17z" fill="${S}" stroke="${K}" stroke-width="2"/>${line('M8 18l6 5M6 32h8M8 46l6-4', R)}`,
-    sneak: env(20, 5, 26, 34) + `<path d="M4 40h12l10-3h16q5 0 5 5t-5 5H30h18l10-7q5 0 4 5L46 58H4z" fill="${S}" stroke="${K}" stroke-width="2"/>`,
-    borrow: env(5, 21, 22, 30) + `<path d="M60 20H46q-14 0-16 8t2 14l6 6q6 3 22 1z" fill="${S}" stroke="${K}" stroke-width="2"/>${line('M34 30h10M33 37h10M37 44h8', K, 2)}`,
-    age: `<path d="M8 50h48v8H8z" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M12 34h40v16H12z" fill="#e88a9a"/>${line('M12 40q5 6 10 0t10 0 10 0 10 0', '#fff', 3)}${line('M22 34V22M32 34V22M42 34V22', G)}<path d="M22 9q5 6 0 10-5-4 0-10zM32 9q5 6 0 10-5-4 0-10zM42 9q5 6 0 10-5-4 0-10z" fill="#ee7a1c"/>`,
-    group: `<path d="M6 8h34v22H20l-8 8v-8H6z" fill="#3f9d57"/><path d="M26 28h32v20h-5v8l-8-8H26z" fill="#fff" stroke="${K}" stroke-width="2"/>${line('M14 16h18M14 23h12', '#fff', 3)}<circle cx="35" cy="38" r="3" fill="${R}"/><circle cx="43" cy="38" r="3" fill="${R}"/><circle cx="51" cy="38" r="3" fill="${R}"/>`,
-    dinner: `<path d="M8 32h48q-2 20-16 22H24Q10 52 8 32z" fill="${R}"/><path d="M4 28h56v6H4z" fill="${G}"/>${line('M22 22q-5-6 0-10M32 22q-5-6 0-10M42 22q-5-6 0-10', '#b9a58a', 3)}<path d="M22 54h20v5H22z" fill="#8b1e1e"/>`,
-    far: person(14, 20, '#5b7fa8') + person(50, 20, R) + line('M12 54h40M18 48l-7 6 7 6M46 48l7 6-7 6', K, 3),
-    near: `<ellipse cx="32" cy="42" rx="28" ry="15" fill="#a3602c"/><ellipse cx="32" cy="39" rx="28" ry="15" fill="${R}"/><ellipse cx="32" cy="39" rx="11" ry="5" fill="#fff"/><path d="M32 4l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z" fill="${G}"/>`,
-    horn: `<path d="M8 26h12l24-14v40L20 38H8z" fill="${G}" stroke="${K}" stroke-width="2"/><path d="M12 38h9l3 16h-8z" fill="${K}"/>${line('M50 24q6 8 0 16M55 17q11 15 0 30', R)}`,
-    phone: `<rect x="17" y="4" width="30" height="56" rx="6" fill="${K}"/><rect x="20" y="10" width="24" height="42" rx="1" fill="#cfe3f5"/>${env(26, 18, 12, 17)}${line('M25 44h14', R, 3)}<circle cx="32" cy="56" r="2" fill="#fff"/>`,
-    lord: person(32, 24, R, 1.3) + `<path d="M18 16V5l7 5 7-7 7 7 7-5v11z" fill="${G}"/>`,
-    heir: person(32, 26, '#3f9d57', 1.3) + `<circle cx="19" cy="17" r="5" fill="${K}"/><circle cx="45" cy="17" r="5" fill="${K}"/>${line('M28 30q4 4 8 0', K, 2)}`,
-    debt: person(32, 24, '#6a4c93', 1.3) + `${line('M25 21l5 2M39 21l-5 2M28 31q4-4 8 0', K, 2)}<rect x="40" y="38" width="18" height="22" rx="2" fill="#fff" stroke="${K}" stroke-width="2"/>${line('M44 45h10M44 52h7', R, 2)}`,
-    cousin: person(32, 24, '#2b2b33', 1.3) + `<path d="M20 20h24v6h-9l-3-3-3 3h-9z" fill="#15151b"/>${line('M29 31q5 2 8-2', K, 2)}<path d="M32 40l-4 6 4 12 4-12z" fill="${R}"/>`
-  };
   const INFO = {
     luck: '指定距離內的人，對方沒出「太客氣了」就扣 1 紅包。每回合限 1 張', polite: '被恭喜發財時打出，就不會扣紅包',
     sneak: '自己補 1 紅包，紅包歸零時也能保命', borrow: '搶走距離 1 的人一張手牌或裝備', age: '讓任何一個人棄掉一張手牌或裝備',
@@ -31,8 +10,12 @@
   const GOAL = { lord: '淘汰所有討債親戚和黑心堂哥', heir: '幫金主淘汰討債親戚和黑心堂哥', debt: '讓金主出局', cousin: '活到最後，只剩你一個人' };
   const SIDE = { lord: '金主陣營', debt: '討債親戚', cousin: '黑心堂哥' };
 
-  const svg = t => `<svg viewBox="0 0 64 64" aria-hidden="true">${ART[t]}</svg>`;
-  const face = t => `${svg(t)}<span${CARDS[t].name.length > 6 ? ' class="long"' : ""}>${CARDS[t].name}</span>`;
+  const img = f => `<img src="envelope/img/${f}.webp" alt="" decoding="sync" draggable="false">`;
+  const icon = t => img('s-' + t);
+  // 進房間就先把圖抓好並留著，畫面重畫時才不會閃。
+  let kept;
+  const preload = () => { kept ||= [...TYPES, ...Object.keys(ROLES), 'back', ...['far', 'near', 'horn', 'phone', ...Object.keys(ROLES)].map(t => 's-' + t)].map(f => Object.assign(new Image(), { src: `envelope/img/${f}.webp` })); };
+  const face = t => `${img(t)}<span${CARDS[t].name.length > 6 ? ' class="long"' : ""}>${CARDS[t].name}</span>`;
   const btn = (id, text, on = true, cls = '', extra = '') => `<button data-do="${id}" ${extra} class="${cls}" ${on ? '' : 'disabled'}>${text}</button>`;
   const money = (hp, max) => `<span class="money" role="img" aria-label="紅包 ${hp} 個，上限 ${max}">${Array.from({ length: max }, (_, i) => `<i${i < hp ? '' : ' class="no"'}></i>`).join('')}</span>`;
   const ordered = g => TYPES.flatMap(t => g.hand.filter(c => c === t));
@@ -63,8 +46,8 @@
     const p = v.players[i], g = v.g, out = !g.alive[i], can = list?.includes(i);
     const acting = !out && (g.phase === 'react' ? g.ask.left.includes(i) : g.phase === 'save' ? g.ask.save === i : g.turn === i);
     const role = g.roles[i], st = !p.on ? '離線' : can ? '點我' : acting && g.phase !== 'turn' ? '回應中' : g.alive[g.seat] ? `距離 ${E.distance(g, g.seat, i)}` : '';
-    const gear = g.gear[i].map(c => `<span title="${CARDS[c].name}">${svg(c)}</span>`).join('');
-    const inner = `<strong>${esc(p.name)}</strong><div class="who${role ? ' known' : ''}">${role ? svg(role) + ROLES[role].name : '身份未公開'}</div>${money(g.hp[i], g.max[i])}<div class="st">${out ? '已出局' : g.counts[i] + ' 張牌'}${st && !out ? '・' + st : ''}</div><div class="gear">${gear}</div>`;
+    const gear = g.gear[i].map(c => `<span title="${CARDS[c].name}">${icon(c)}</span>`).join('');
+    const inner = `<strong>${esc(p.name)}</strong><div class="who${role ? ' known' : ''}">${role ? icon(role) + ROLES[role].name : '身份未公開'}</div>${money(g.hp[i], g.max[i])}<div class="st">${out ? '已出局' : g.counts[i] + ' 張牌'}${st && !out ? '・' + st : ''}</div><div class="gear">${gear}</div>`;
     const cls = `foe${acting ? ' turn' : ''}${out ? ' out' : ''}${can ? ' can' : list ? ' cannot' : ''}`, at = `style="grid-area:${spot.join('/')}"`;
     return can ? `<button class="${cls}" ${at} data-do="target" data-c="${i}">${inner}</button>` : `<div class="${cls}" ${at}>${inner}</div>`;
   }
@@ -76,7 +59,7 @@
     const title = saving ? '你的紅包歸零了！' : g.ask.card === 'luck' ? `${from}對你說【恭喜發財】！` : `${from}在家族群組討紅包！`;
     const text = saving ? '要打出「偷塞紅包」保命嗎？不打就出局。' : has ? `打出「${CARDS[need].name}」就不會扣紅包。` : `你沒有「${CARDS[need].name}」，只能給了。`;
     return `<div class="ask" role="dialog" aria-modal="true" aria-label="${title}"><div class="box">
-      ${g.timer ? '<div class="timer"><i></i></div>' : ''}<div class="art">${svg(saving ? 'sneak' : g.ask.card)}</div>
+      ${g.timer ? '<div class="timer"><i></i></div>' : ''}<div class="art">${img(saving ? 'sneak' : g.ask.card)}</div>
       <h2>${title}</h2><p>${text}</p><p>你現在有 ${money(g.hp[g.seat], g.max[g.seat])}</p>
       ${has ? btn('yes', `打出${CARDS[need].name}`, free, 'go') : ''}${btn('no', saving ? '不打，出局' : '扣 1 紅包', free, has ? '' : 'go')}</div></div>`;
   }
@@ -93,7 +76,7 @@
     }
     if (mode === 'from') return {
       tip: `${c === 'age' ? '要棄掉' : '要拿'}${who(target).trim()}的哪一張？`,
-      html: `<div class="eh pick">${g.counts[target] ? `<button class="kc back" data-do="from" data-c="hand" ${free ? '' : 'disabled'}>${svg('luck')}<span>隨機手牌</span></button>` : ''}${[...new Set(g.gear[target])].map(t => `<button class="kc" data-do="from" data-c="${t}" ${free ? '' : 'disabled'}>${face(t)}</button>`).join('')}</div><div class="acts">${btn('cancel', '取消')}</div>`
+      html: `<div class="eh pick">${g.counts[target] ? `<button class="kc back" data-do="from" data-c="hand" ${free ? '' : 'disabled'}>${img('back')}<span>隨機手牌</span></button>` : ''}${[...new Set(g.gear[target])].map(t => `<button class="kc" data-do="from" data-c="${t}" ${free ? '' : 'disabled'}>${face(t)}</button>`).join('')}</div><div class="acts">${btn('cancel', '取消')}</div>`
     };
     const why = c && E.playable(g, c), aim = c && CARDS[c].target;
     const tip = !c ? '輪到你，點一張牌看說明或出牌' : why ? `${INFO[c]}（${why}）` : aim ? `${INFO[c]}。點上面亮起來的人` : INFO[c];
@@ -108,14 +91,15 @@
     lobby(v) {
       const o = v.opts, n = v.players.length;
       if (!o) return '';
-      const short = o.seats - n, deck = TYPES.map((t, i) => `<li>${CARDS[t].name} ${CARDS[t].count[o.seats - E.min]} 張</li>`).join('');
+      const short = o.seats - n, deck = TYPES.map((t, i) => `<li>${img(t)}<span>${CARDS[t].name} × ${CARDS[t].count[o.seats - E.min]}<small>${INFO[t]}</small></span></li>`).join('');
       return `${v.isHost ? `<div class="games" role="group" aria-label="設定人數">${[4, 5, 6, 7].map(k => `<button class="num" data-do="seats" data-c="${k}" aria-pressed="${k === o.seats}" ${k < n ? 'disabled' : ''}>${k} 人</button>`).join('')}</div>
         <button data-do="timer" role="checkbox" aria-checked="${o.timer}" class="check"><i>${o.timer ? '✓' : ''}</i><span>回應倒數 ${E.TIMER_MS / 1000} 秒<small>時間到沒回應就扣 1 紅包</small></span></button>`
         : `<p>${o.seats} 人局，${o.timer ? `回應倒數 ${E.TIMER_MS / 1000} 秒` : '不倒數'}</p>`}
         <p class="soft">${setup(o.seats)}${short > 0 ? `。還差 ${short} 人` : ''}</p>
-        <details><summary>${o.seats} 人局的牌，共 ${E.deck(o.seats).length} 張</summary><ul>${deck}</ul></details>`;
+        <details><summary>${o.seats} 人局的牌，共 ${E.deck(o.seats).length} 張</summary><ul class="deck">${deck}</ul></details>`;
     },
     update(v, fresh, context) {
+      preload();
       if (v.phase !== 'play') { reset(); step = null; peek = false; return; }
       const g = v.g, key = g.hand.join() + g.phase + g.turn;
       if (key !== handKey) { handKey = key; reset(); }
@@ -136,18 +120,18 @@
       const foes = Array.from({ length: n - 1 }, (_, k) => foe(v, (g.seat + 1 + k) % n, RING[n - 1][k], list, esc)).join('');
       return `<div id="table" class="env"><div class="bag"></div>
       <div class="bar"><span>第 ${v.round} 局，你 ${v.players[g.seat].score} 分</span>${leave}</div>
-      <button class="role" data-do="peek" aria-expanded="${open}">${open ? svg(role) : '<b>?</b>'}<span>${open ? `你是${ROLES[role].name}<small>${GOAL[role]}</small>` : '你的身份<small>點一下翻開，別讓旁邊的人看到</small>'}</span></button>
-      <div class="ring r${n - 1}">${foes}<div class="hub"><span>牌堆 ${g.deck} 張</span>${g.last ? `<div class="kc sm">${face(g.last)}</div>` : '<div class="kc sm none"></div>'}</div></div>
+      <button class="role" data-do="peek" aria-expanded="${open}">${open ? icon(role) : '<b>?</b>'}<span>${open ? `你是${ROLES[role].name}<small>${GOAL[role]}</small>` : '你的身份<small>點一下翻開，別讓旁邊的人看到</small>'}</span></button>
+      <div class="ring r${n - 1}">${foes}<div class="hub"><div class="pile">${img('back')}<span>牌堆<br>${g.deck} 張</span></div>${g.last ? `<div class="kc sm">${face(g.last)}</div>` : '<div class="kc sm none"></div>'}</div></div>
       <ul class="klog" aria-label="戰況">${g.log.slice(-3).map(e => `<li>${sentence(e, who).trim()}</li>`).join('')}</ul>
       <section class="me${on ? ' turn' : ''}" aria-label="你的手牌">
-        <div class="own">${money(g.hp[g.seat], g.max[g.seat])}<div class="gear">${g.gear[g.seat].map(c => `<span>${svg(c)}${CARDS[c].name}</span>`).join('')}</div></div>
+        <div class="own">${money(g.hp[g.seat], g.max[g.seat])}<div class="gear">${g.gear[g.seat].map(c => `<span>${icon(c)}${CARDS[c].name}</span>`).join('')}</div></div>
         <div class="tip" role="status">${status || m.tip}</div>${m.html}</section>${sheet(v, esc)}</div>`;
     },
     over(v, esc) {
       const g = v.g, won = v.players[g.seat]?.gain > 0;
       const rows = v.players.map((p, i) => ({ ...p, i })).sort((a, b) => b.gain - a.gain || b.score - a.score);
       return `<h1>${won ? '你贏了' : SIDE[g.winner] + '贏了'}</h1><p>${won ? `${SIDE[g.winner]}獲勝。` : ''}${sentence(g.log.filter(e => e.t === 'out').at(-1), namer(v, esc)).trim()}。</p>
-      <table class="roles"><thead><tr><th>身份</th><th>這局</th><th>總分</th></tr></thead><tbody>${rows.map(p => `<tr><td><div>${svg(g.roles[p.i])}<span>${p.i === g.seat ? '你' : esc(p.name)}<small>${ROLES[g.roles[p.i]].name}${g.alive[p.i] ? '' : '，出局'}</small></span></div></td><td>${p.gain ? '+' + p.gain : 0}</td><td><strong>${p.score}</strong></td></tr>`).join('')}</tbody></table>`;
+      <table class="roles"><thead><tr><th>身份</th><th>這局</th><th>總分</th></tr></thead><tbody>${rows.map(p => `<tr><td><div>${icon(g.roles[p.i])}<span>${p.i === g.seat ? '你' : esc(p.name)}<small>${ROLES[g.roles[p.i]].name}${g.alive[p.i] ? '' : '，出局'}</small></span></div></td><td>${p.gain ? '+' + p.gain : 0}</td><td><strong>${p.score}</strong></td></tr>`).join('')}</tbody></table>`;
     },
     actions: {
       seats(ctx, b) { ctx.set({ seats: +b.dataset.c }); },

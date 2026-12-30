@@ -1,14 +1,14 @@
 /* 過年紅包保衛戰 */
 .env{--cloth:#8b1e1e;--deep:#6a1212;--gold:#d4af37;--card:#fdf8f0;--soft:#f3d9c4;background:var(--cloth);color:#fdf8f0}
 .env .role{display:flex;align-items:center;gap:10px;margin:0 12px 8px;padding:5px 12px;min-height:50px;text-align:left;flex:none;line-height:1.25}
-.env .role svg,.env .role b{width:38px;height:38px;flex:none;border-radius:8px;background:var(--card);color:#8b1e1e;font-size:24px;line-height:38px;text-align:center}
+.env .role img,.env .role b{width:38px;height:38px;flex:none;border-radius:8px;background:var(--card);color:#8b1e1e;font-size:24px;line-height:38px;text-align:center}
 .env small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
 .ring{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 10px;align-content:space-evenly;align-items:center}
 .ring .foe{width:100%;max-width:none;padding:5px 3px;border-width:3px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fdf8f0}
 .ring .foe strong{max-width:100%;font-size:14px;line-height:1.35}
 .who{display:flex;align-items:center;gap:3px;height:22px;font-size:12px;color:var(--soft)}
 .who.known{background:var(--gold);color:#3a1512;font-weight:700;border-radius:6px;padding:0 6px 0 2px}
-.who svg{width:20px;height:20px;border-radius:4px;background:#fdf8f0}
+.who img{width:20px;height:20px;border-radius:4px}
 .env .foe.out{opacity:1;background:#3d1414}.env .foe.out>:not(.who):not(strong){opacity:.45}
 .ring .foe .st{font-size:12px;line-height:1.3;min-height:0;white-space:nowrap}
 .ring .foe.cannot{opacity:.4;filter:grayscale(1)}
@@ -17,14 +17,17 @@
 .money{display:inline-flex;gap:3px;vertical-align:middle}
 .money i{width:11px;height:15px;border-radius:2px;background:radial-gradient(circle at 50% 38%,#ffe08a 0 2.5px,#e8353b 3px);box-shadow:0 0 0 1px #ffd9a0}
 .money i.no{background:none;box-shadow:inset 0 0 0 1px #ffffff59}
-.gear{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;min-height:20px}
+.gear{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;min-height:24px}
 .gear span{display:flex;align-items:center;gap:3px;font-size:12px}
-.gear svg{width:20px;height:20px;border-radius:4px;background:#fdf8f0;padding:1px}
+.gear img{width:24px;height:24px;border-radius:5px;display:block}
 .hub{grid-area:2/2;display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--soft)}
 .r4 .hub,.r6 .hub{grid-area:1/2/-1/2}.r6 .hub{grid-row:1/4}.r4 .hub{grid-row:1/3}
-.env .kc.none{background:none;border:2px dashed #ffffff3d;box-shadow:none}
-.env .kc.back{background:#c8272d;color:#fff}
-.env .kc{width:84px}.env .kc.sm{width:76px}
+.env .kc.none{height:98px;background:none;border:2px dashed #ffffff3d;box-shadow:none}
+.env .kc{width:84px;height:auto;padding:0;gap:0;overflow:hidden;border:2px solid var(--gold);background:#5a0f0f;color:#ffe9b0}
+.env .kc img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.env .kc span{padding:3px 0 4px}
+.pile{display:flex;align-items:center;gap:6px;line-height:1.25}.pile img{width:36px;height:36px;border-radius:7px;border:1px solid var(--gold)}
+.deck{list-style:none;padding:0!important;display:grid;gap:8px}.deck li{display:flex;gap:10px;align-items:center;margin:0!important;color:#fff}.deck img{width:56px;height:56px;border-radius:9px;flex:none}.deck small{display:block;color:var(--soft);line-height:1.35}
+.env .kc.sm{width:76px}
 .env .kc .long{font-size:11px;letter-spacing:-.02em}
 .env .klog{flex:none;padding:6px 12px;min-height:74px}
 .env .me{padding-top:8px}
@@ -33,12 +36,12 @@
 .own .money i{width:15px;height:20px}
 .eh{display:flex;gap:8px;overflow-x:auto;padding:10px 6px 4px;-webkit-overflow-scrolling:touch}
 .eh>:first-child{margin-left:auto}.eh>:last-child{margin-right:auto}
-.env .kc.dim svg,.env .kc.dim span{opacity:.45}
+.env .kc.dim img,.env .kc.dim span{opacity:.45}
 .env .acts button{background:#8b1e1e}.env .acts .go{background:var(--gold)}
 .ask{position:fixed;inset:0;z-index:5;background:#2a0606c7;display:flex;align-items:flex-end;justify-content:center}
 .ask .box{width:min(100%,480px);background:#fdf8f0;color:#3a1512;border-radius:20px 20px 0 0;padding:18px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:10px;text-align:center}
 .ask h2{margin:0;font-size:22px;line-height:1.3}
-.ask .art svg{width:84px;height:84px}
+.ask .art img{width:min(46vw,190px,26vh);border-radius:16px;border:3px solid var(--gold);display:block;margin:0 auto}
 .ask button{background:#ecdcc8;color:#3a1512}.ask button.go{background:#c8272d;color:#fff}
 .ask .timer{background:#ecdcc8;margin:0;max-width:none;width:100%}.ask .timer i{background:#c8272d}
 .ask .money i.no{box-shadow:inset 0 0 0 1px #3a151259}
@@ -46,11 +49,21 @@
 .check{display:flex;align-items:center;gap:12px;text-align:left;line-height:1.3;padding:8px 14px}
 .check i{width:26px;height:26px;flex:none;border:2px solid var(--gold);border-radius:7px;font-style:normal;text-align:center;line-height:22px;color:var(--gold)}
 .check small{display:block;font-weight:500;color:var(--soft)}
-.roles td div{display:flex;align-items:center;gap:10px}.roles svg{width:42px;height:42px;background:#fdf8f0;border-radius:8px}
+.roles td div{display:flex;align-items:center;gap:10px}.roles img{width:46px;height:46px;border-radius:9px}
 .roles small{display:block;color:var(--soft)}
 @media(max-height:720px){
-.env .role{min-height:44px;margin-bottom:4px;padding:2px 10px}.env .role svg,.env .role b{width:30px;height:30px;line-height:30px;font-size:18px}
+.env .role{min-height:44px;margin-bottom:4px;padding:2px 10px}.env .role img,.env .role b{width:30px;height:30px;line-height:30px;font-size:18px}
 .env .klog{min-height:0;padding:3px 12px}.env .tip{min-height:38px;font-size:13px}
-.env .kc{width:74px}.env .kc .long{font-size:10px}.env .kc.sm{width:66px}.env .kc.sm .long{font-size:9px}.env .acts{margin-top:6px}.ring .foe{padding:2px}
-.env .me{padding-top:4px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.ring{gap:4px}.env .acts button{min-height:44px}
+.env .kc{width:74px}.env .kc img{aspect-ratio:1.25}.env .kc.none{height:74px}.env .kc span{padding:1px 0 2px}.env .kc .long{font-size:10px}.env .kc.sm{width:66px}.env .kc.sm .long{font-size:9px}.env .acts{margin-top:6px}.ring .foe{padding:2px}
+.env .me{padding-top:4px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.ring{gap:4px;overflow-y:auto}.env .acts button{min-height:44px}
+}
+/* 6 個對手，或螢幕矮：收掉「身份未公開」的字，只留已公開的身份 */
+.r6 .who:not(.known){display:none}.r6 .foe{padding-block:3px}.r6 .foe.out .money{display:none}
+@media(max-height:720px){.who:not(.known){display:none}.ring .foe.out .money{display:none}.who{height:19px}.who img{width:17px;height:17px}.ring .gear img{width:21px;height:21px}.ring .gear{min-height:21px}.ring .foe{gap:1px}}
+@media(max-height:600px){
+.env .bar button{min-height:32px}.env .role{min-height:36px}.env .role small{display:inline;margin-left:8px}
+.env .me.turn .own{min-height:20px}.env .tip{min-height:34px;line-height:1.3}.eh{padding:7px 6px 2px}
+.r6 .hub{display:none}
+.r6 .foe:nth-child(1){grid-area:2/1!important}.r6 .foe:nth-child(2){grid-area:1/1!important}.r6 .foe:nth-child(3){grid-area:1/2!important}
+.r6 .foe:nth-child(4){grid-area:1/3!important}.r6 .foe:nth-child(5){grid-area:2/3!important}.r6 .foe:nth-child(6){grid-area:2/2!important}
 }

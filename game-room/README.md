@@ -52,3 +52,4 @@ This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1
 
 - 每種牌在 4、5、6、7 人局的張數寫在 `envelope/rules.js` 開頭的 `CARDS`，身份人數在 `SETUP`，倒數秒數是 `TIMER_MS`。
 - 改完牌量執行 `node game-room/envelope/test.js 1000`，會列出電腦對戰時各陣營的勝率和局長。電腦玩法簡單，勝率只適合拿來比較改前改後。
+- 卡圖在 `envelope/img/`，用 Gemini 生成。換圖時牌、身份、牌背用 288×288，`s-` 開頭的小圖示用 96×96，都是 WebP。
