@@ -10,6 +10,7 @@
   class Host {
     constructor(me, name, onView, saved) {
       this.me = me; this.onView = onView; this.seen = {};
+      this.away = new Set(); // 離線太久、已由電腦接手的人，之後不用每一步都再等一次
       this.s = saved || { code: newCode(), v: 1, phase: 'lobby', game: 'bigtwo', round: 0, players: [{ id: me.id, name: cleanName(name), scores: {} }], g: null, gain: null };
       this.chan = new root.Net.Channel(me, 'host', (id, pub, d) => this.receive(id, pub, d), up => { this.up = up; this.show(); });
       this.chan.start(this.s.code);
@@ -20,13 +21,17 @@
     }
     get code() { return this.s.code; }
     get game() { return root.Games[this.s.game]; }
+    // 遊戲可以有房間設定（options）；設定裡有 seats 就是剛好要這麼多人才能開始。
+    get opts() { return this.game.options?.(this.s.opts?.[this.s.game], this.s.players.length); }
+    get cap() { return this.opts?.seats || this.game.max; }
+    get need() { return this.opts?.seats || this.game.min; }
     // 動作要附上它是針對哪個局面，局面變了就作廢。
     get step() { return this.s.g ? this.s.round + ':' + this.s.g.step : null; }
     online(p) { return p.bot || p.id === this.me.id || (!p.left && Date.now() - this.seen[p.id] < OFFLINE); }
     view(id) {
       const { s } = this, seat = s.players.findIndex(p => p.id === id), p = s.players[seat];
       return {
-        code: s.code, v: s.v, phase: s.phase, game: s.game, round: s.round, seat, step: this.step, ack: p?.ack, why: p?.why,
+        code: s.code, v: s.v, phase: s.phase, game: s.game, round: s.round, opts: this.opts, cap: this.cap, need: this.need, seat, step: this.step, ack: p?.ack, why: p?.why,
         players: s.players.map((p, i) => ({ name: p.name, bot: !!p.bot, on: this.online(p), score: p.scores[s.game] || 0, gain: s.gain ? s.gain[i] : null })),
         g: s.g ? this.game.view(s.g, seat) : null
       };
@@ -45,7 +50,7 @@
     schedule() {
       const { s, game } = this, playing = s.phase === 'play', ms = playing && game.window ? game.window(s.g) : 0;
       clearTimeout(this.bot);
-      const seat = playing ? game.waiting(s.g).find(i => s.players[i].bot || s.players[i].left || (ms && !this.online(s.players[i]))) : undefined;
+      const seat = playing ? game.waiting(s.g).find(i => s.players[i].bot || s.players[i].left || (!this.online(s.players[i]) && (ms || this.away.has(s.players[i].id)))) : undefined;
       if (seat !== undefined) this.bot = setTimeout(() => this.autoPlay(seat), ms ? BOT_DELAY / 3 : BOT_DELAY);
       // 同一個等待期間只計時一次，有人放行不會讓時間重算。
       const key = ms ? this.step : null;
@@ -66,7 +71,7 @@
         const p = this.s.players[i];
         return !this.online(p) && !p.left && now - Math.max(this.turnAt, this.seen[p.id]) > TAKEOVER;
       });
-      if (seat !== undefined) this.autoPlay(seat);
+      if (seat !== undefined) { this.away.add(this.s.players[seat].id); this.autoPlay(seat); }
     }
     receive(id, pub, d) {
       const { s } = this;
@@ -80,12 +85,12 @@
       }
       if (!p) {
         if (s.phase !== 'lobby') return this.chan.send(id, pub, { error: '這間房已經開打了，等這局結束、房主回到房間再加入。' });
-        if (s.players.length >= this.game.max) return this.chan.send(id, pub, { error: `${this.game.name}最多 ${this.game.max} 人，這間房滿了。` });
+        if (s.players.length >= this.cap) return this.chan.send(id, pub, { error: `${this.game.name}這間房設定 ${this.cap} 人，已經滿了。` });
         p = { id, pub, name: cleanName(d.name), scores: {} };
         s.players.push(p); this.seen[id] = Date.now();
         return this.changed();
       }
-      this.seen[id] = Date.now();
+      this.seen[id] = Date.now(); this.away.delete(id);
       if (p.left) { p.left = false; return this.changed(); }
       // 玩家會重送同一個動作直到收到 ack，所以每個動作只處理一次。
       const a = d.act;
@@ -124,10 +129,17 @@
       s.game = id; this.changed();
       return null;
     }
+    // 改房間設定，交給遊戲的 options 檢查。
+    set(patch) {
+      const { s } = this;
+      if (s.phase !== 'lobby' || !this.game.options) return;
+      (s.opts ||= {})[s.game] = this.game.options({ ...this.opts, ...patch }, s.players.length);
+      this.changed();
+    }
     addBot() {
       const { s } = this;
-      if (s.phase !== 'lobby' || s.players.length >= this.game.max) return;
-      const name = ['阿土', '小美', '老王', '阿珠'].find(n => !s.players.some(p => p.name === n));
+      if (s.phase !== 'lobby' || s.players.length >= this.cap) return;
+      const name = ['阿土', '小美', '老王', '阿珠', '阿宏', '小芳'].find(n => !s.players.some(p => p.name === n));
       s.players.push({ id: 'bot' + random(1e9), bot: true, name, scores: {} });
       this.changed();
     }
@@ -143,9 +155,9 @@
       const { s } = this;
       if (s.phase === 'play') return '已經開始了';
       s.players = s.players.filter(p => !p.left);
-      if (s.players.length < this.game.min) return this.toLobby(), this.changed(), '人數不夠';
+      if (s.players.length < this.need) return this.toLobby(), this.changed(), '人數不夠';
       const who = s.players.map(p => ({ name: p.name, bot: !!p.bot }));
-      const g = saved ? this.game.load(saved, s.players.length, random, who) : this.game.deal(s.players.length, random, who);
+      const g = saved ? this.game.load(saved, s.players.length, random, who) : this.game.deal(s.players.length, random, who, this.opts);
       if (!g) return '這個存檔讀不出來';
       s.round++; s.g = g; s.phase = 'play'; s.gain = null;
       this.changed();
