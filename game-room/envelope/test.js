@@ -65,7 +65,7 @@ ok(g, 1, yes); assert.equal(g.hp[1], 1); assert(g.alive[1]); assert.deepEqual(g.
 g = game(R4, ['luck', 'sneak luck']); g.hp[1] = 1; ok(g, 0, play('luck', 1)); assert.equal(E.view(g, 2).roles[1], null); ok(g, 1, skip); ok(g, 1, skip);
 assert(!g.alive[1]); assert.equal(g.hands[0].length, 3); assert.equal(E.view(g, 2).roles[1], 'debt'); no(g, 1, end());
 ok(g, 0, end()); assert.equal(g.turn, 2);
-// 金主誤傷乖孫
+// 金主誤傷帳房
 g = game(R5, ['luck luck far', '']); ok(g, 0, play('far')); g.hp[1] = 1; ok(g, 0, play('luck', 1)); ok(g, 1, skip); assert.deepEqual([g.hands[0], g.gear[0]], [[], []]);
 // 群組一次倒兩人，中間有人保命
 g = game(R5, ['group', '', 'sneak', '', '']); g.hp = [5, 4, 1, 1, 4]; ok(g, 0, play('group')); for (const i of [1, 2, 3, 4]) ok(g, i, skip);
@@ -139,6 +139,6 @@ for (let n = 4; n <= 7; n++) {
     }
     wins[g.winner]++; turns += rounds; longest = Math.max(longest, rounds);
   }
-  console.log(`${n} 人局 ${size} 張：金主 ${pct(wins.lord)}、親戚 ${pct(wins.debt)}、堂哥 ${pct(wins.cousin)}，平均 ${Math.round(turns / N)} 個回合，最長 ${longest}`);
+  console.log(`${n} 人局 ${size} 張：金主 ${pct(wins.lord)}、討債集團 ${pct(wins.debt)}、內鬼 ${pct(wins.cousin)}，平均 ${Math.round(turns / N)} 個回合，最長 ${longest}`);
 }
 console.log(`過年紅包保衛戰規則測試通過（含 4 到 7 人各 ${N} 局模擬）`);

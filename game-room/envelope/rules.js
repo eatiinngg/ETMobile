@@ -24,7 +24,7 @@
     phone: { name: '智慧型手機', count: [1, 2, 3, 4], gear: true, range: 3 }
   };
   const TYPES = Object.keys(CARDS);
-  const ROLES = { lord: { name: '金主', side: 'lord' }, heir: { name: '乖孫', side: 'lord' }, debt: { name: '討債親戚', side: 'debt' }, cousin: { name: '黑心堂哥', side: 'cousin' } };
+  const ROLES = { lord: { name: '金主', side: 'lord' }, heir: { name: '帳房', side: 'lord' }, debt: { name: '討債集團', side: 'debt' }, cousin: { name: '內鬼', side: 'cousin' } };
   const SETUP = { 4: { lord: 1, heir: 0, debt: 2, cousin: 1 }, 5: { lord: 1, heir: 1, debt: 2, cousin: 1 }, 6: { lord: 1, heir: 1, debt: 3, cousin: 1 }, 7: { lord: 1, heir: 2, debt: 3, cousin: 1 } };
   // 角色和身份無關，公開給大家看。能力寫在用到的地方，用 is(v, seat, 代號) 判斷。less 是紅包上限少 1。
   const CHARS = {
