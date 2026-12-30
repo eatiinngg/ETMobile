@@ -94,7 +94,7 @@ g = chars(game(R4, ['luck far near']), 'granny'); no(g, 0, heal('far')); g.hp[0]
 ok(g, 0, heal('far')); assert.equal(g.hp[0], 3); no(g, 0, heal('near')); no(chars(game(R4, ['luck far'], { hp: [1, 1, 1, 1] }), 'toast'), 0, heal('far'));
 // 只剩 2 人：不能主動補紅包，但歸零時仍能保命
 g = chars(game(R4, ['sneak far luck', 'sneak'], { hp: [2, 1, 0, 0], alive: [true, true, false, false] }), 'granny'); no(g, 0, play('sneak')); no(g, 0, heal('far')); ok({ ...structuredClone(g), chars: null }, 0, play('sneak'));
-{ const p = E.deal(4, random, [], E.options({ chars: true, seats: 4 }, 4)); assert.equal(p.phase, 'turn'); assert.equal(p.chars, null); }
+assert.equal(E.deal(4, random, [], E.options({}, 4)).phase, 'pick');
 ok(g, 0, play('luck', 1)); ok(g, 1, skip); ok(g, 1, yes); assert.equal(g.hp[1], 1);
 assert.equal(E.distance({ alive: all, gear: none, chars: ['gossip'] }, 0, 3), 2); assert.equal(E.distance({ alive: all, gear: none, chars: ['gossip'] }, 3, 0), 3); assert.equal(E.distance({ alive: all, gear: none, chars: ['grandpa'] }, 1, 0), 2);
 g = chars(game(R4, ['luck horn', '']), 0, 'grudge'); ok(g, 0, play('luck', 1)); ok(g, 1, skip); assert.deepEqual([g.hands[0], g.hands[1]], [[], ['horn']]);

@@ -59,7 +59,7 @@
 
   function deal(n, random, who, opts) {
     const roles = mix(Object.entries(SETUP[n]).flatMap(([r, k]) => Array(k).fill(r)), random);
-    const plain = opts?.chars !== true, pool = mix(Object.keys(CHARS), random); // 角色的畫面還沒做，房間不會帶 chars: true，所以先關著
+    const plain = opts?.chars === false, pool = mix(Object.keys(CHARS), random); // chars: false 只給測試比較用
     // 5 人以下每人發 2 個不重複的角色選 1 個；6、7 人角色不夠分，每人發 1 個。
     const k = pool.length >= n * 2 ? 2 : 1, offer = roles.map((_, i) => pool.slice(i * k, i * k + k));
     const max = roles.map(r => (r === 'lord' ? 5 : 4)), draw = mix(deck(n), random);
