@@ -62,9 +62,9 @@
   function foe(v, i, spot, list, esc) {
     const p = v.players[i], g = v.g, out = !g.alive[i], can = list?.includes(i);
     const acting = !out && (g.phase === 'react' ? g.ask.left.includes(i) : g.phase === 'save' ? g.ask.save === i : g.turn === i);
-    const st = out ? ROLES[g.roles[i]].name : !p.on ? '離線' : can ? '點我' : acting && g.phase !== 'turn' ? '回應中' : g.alive[g.seat] ? `距離 ${E.distance(g, g.seat, i)}` : '';
+    const role = g.roles[i], st = !p.on ? '離線' : can ? '點我' : acting && g.phase !== 'turn' ? '回應中' : g.alive[g.seat] ? `距離 ${E.distance(g, g.seat, i)}` : '';
     const gear = g.gear[i].map(c => `<span title="${CARDS[c].name}">${svg(c)}</span>`).join('');
-    const inner = `<strong>${g.roles[i] === 'lord' ? '<em>金主</em>' : ''}${esc(p.name)}</strong>${money(g.hp[i], g.max[i])}<div class="st">${out ? '出局' : g.counts[i] + ' 張牌'}・${st}</div><div class="gear">${gear}</div>`;
+    const inner = `<strong>${esc(p.name)}</strong><div class="who${role ? ' known' : ''}">${role ? svg(role) + ROLES[role].name : '身份未公開'}</div>${money(g.hp[i], g.max[i])}<div class="st">${out ? '已出局' : g.counts[i] + ' 張牌'}${st && !out ? '・' + st : ''}</div><div class="gear">${gear}</div>`;
     const cls = `foe${acting ? ' turn' : ''}${out ? ' out' : ''}${can ? ' can' : list ? ' cannot' : ''}`, at = `style="grid-area:${spot.join('/')}"`;
     return can ? `<button class="${cls}" ${at} data-do="target" data-c="${i}">${inner}</button>` : `<div class="${cls}" ${at}>${inner}</div>`;
   }
@@ -174,7 +174,7 @@
       drop(ctx) { const cards = ordered(ctx.view.g); send(ctx, { type: 'end', discard: picked.map(i => cards[i]) }); },
       yes(ctx) { ctx.send({ type: 'answer', play: true }); }, no(ctx) { ctx.send({ type: 'answer', play: false }); }
     },
-    rules: ['4 到 7 人。金主公開身份並先出牌，其他人的身份保密。金主 5 個紅包，其他人 4 個，歸零就出局。',
+    rules: ['4 到 7 人。金主公開身份並先出牌，其他人的身份保密，出局時才公開。金主 5 個紅包，其他人 4 個，歸零就出局。',
       ...Object.keys(ROLES).map(r => `${ROLES[r].name}：${GOAL[r]}。`),
       '金主出局時，只剩黑心堂哥一人活著才算堂哥贏，其他情況都算討債親戚贏。贏的陣營每人得 1 分，出局的隊友也算。',
       '起始手牌和紅包一樣多。輪到你時自動抽 2 張，可以出很多張牌，結束時手牌不能比紅包多。',
