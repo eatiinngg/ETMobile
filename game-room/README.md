@@ -7,6 +7,7 @@
 | 大老二 | `big-two/` | 可以玩，2 到 4 人 |
 | 撿紅點 | `redpoint/` | 可以玩，2 到 4 人 |
 | 10 點半、21 點、百家樂 | `casino/` | 可以玩，1 到 6 人，電腦當莊，一桌打 5、10 或 20 局 |
+| 梭哈 | `showhand/` | 可以玩，2 到 5 人，玩家互相對賭，一桌打 5、10 或 20 局 |
 | 爆炸貓 | `kittens/` | 可以玩，2 到 5 人 |
 | 修仙冒險 | `quest/` | 可以玩，1 到 4 人合作，可存檔續玩 |
 | 過年紅包保衛戰 | `envelope/` | 可以玩，4 到 7 人，房主先設定人數 |
@@ -16,7 +17,7 @@
 - `net.js`：連線。兩個公開 MQTT 中繼站（EMQX、HiveMQ）同時使用，內容以 ECDH + AES-GCM 加密
 - `room.js`：房間。開房的手機是裁判，保管整副牌
 - `stage.js`、`stage.css`：出牌演出、輪到誰的標示和一行紀錄，紅包保衛戰和 BANG! 共用。每種事件演多久在 `stage.js` 開頭的 `MS`；規則檔設 `paced: true` 時，電腦會等演完才出下一步
-- 規則測試：`node game-room/big-two/test.js`、`node game-room/kittens/test.js`、`node game-room/quest/test.js`、`node game-room/envelope/test.js`、`node game-room/bang/test.js`、`node game-room/dice-test.js`
+- 規則測試：`node game-room/big-two/test.js`、`node game-room/kittens/test.js`、`node game-room/quest/test.js`、`node game-room/envelope/test.js`、`node game-room/bang/test.js`、`node game-room/dice-test.js`、`node game-room/casino/test.js`、`node game-room/showhand/test.js`
 - `dice.js`：3D 骰子，任何遊戲都能用。`Dice.create(canvas).roll([{ sides, value, color, ink }])`，點數由呼叫的人決定，停下後不再重畫
 - `cards.js`、`cards.css`：撲克牌共用的洗牌、牌面、進場動畫和倒數條
 
@@ -57,6 +58,14 @@
 - `casino/table.js` 管下注、籌碼、換局和倒數，各遊戲的檔案只寫發牌、比牌和賠率。起始籌碼、下注單位和秒數在 `table.js` 開頭。
 - 籌碼只是計分，不涉及真錢。真人離線時不會替他下注，已經下的注由電腦打完。
 - 改規則或賠率後執行 `node game-room/casino/test.js 100000`，會列出平均每下注 100 的輸贏。10 點半的莊家停在 6 點（`STOP`），是照這個結果選的。
+
+## 梭哈
+
+- `showhand/rules.js` 開頭是底注、每次最多加多少、每輪最多加幾次和秒數。起始籌碼、下注單位、局數和電腦當莊的三款共用，在 `casino/table.js`；房間設定和結算表也共用 `casino/ui.js`。
+- 8 到 A 共 28 張。葫蘆大於同花，A 不能當順子的最小張，花色黑桃、紅心、方塊、梅花，所以不會平手。
+- 籌碼不夠跟的人可以全押，結算時照押的多寡分層，只贏得到和他一樣多的部分。
+- 電腦用自己看得到的牌模擬剩下的牌，估計勝算後決定跟不跟。真人離線或逾時不替他加錢：不用付就過，要付就蓋牌。
+- 改完執行 `node game-room/showhand/test.js 1000`。
 
 ## 修仙冒險
 
