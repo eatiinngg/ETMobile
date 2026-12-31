@@ -15,9 +15,9 @@
 - `index.html`：首頁、房間、結算
 - `net.js`：連線。兩個公開 MQTT 中繼站（EMQX、HiveMQ）同時使用，內容以 ECDH + AES-GCM 加密
 - `room.js`：房間。開房的手機是裁判，保管整副牌
-- `cards.js`、`cards.css`：撲克牌共用的洗牌、牌面、進場動畫和倒數條
-- 規則測試：`node game-room/big-two/test.js`、`node game-room/redpoint/test.js`、`node game-room/casino/test.js`、`node game-room/kittens/test.js`、`node game-room/quest/test.js`、`node game-room/envelope/test.js`、`node game-room/bang/test.js`、`node game-room/dice-test.js`
+- 規則測試：`node game-room/big-two/test.js`、`node game-room/kittens/test.js`、`node game-room/quest/test.js`、`node game-room/envelope/test.js`、`node game-room/bang/test.js`、`node game-room/dice-test.js`
 - `dice.js`：3D 骰子，任何遊戲都能用。`Dice.create(canvas).roll([{ sides, value, color, ink }])`，點數由呼叫的人決定，停下後不再重畫
+- `cards.js`、`cards.css`：撲克牌共用的洗牌、牌面、進場動畫和倒數條
 
 整個資料夾是靜態網頁，放到任何 HTTPS 網頁空間就能用。
 
@@ -47,7 +47,7 @@
 
 ## 撿紅點
 
-- 計分、每人張數和停頓時間在 `redpoint/rules.js` 開頭。全部 240 分，標準分是 240 除以人數。
+- 計分、每人張數和停頓時間在 `redpoint/rules.js` 開頭，改完執行 `node game-room/redpoint/test.js`。全部 240 分，標準分是 240 除以人數。
 
 ## 10 點半、21 點、百家樂
 
