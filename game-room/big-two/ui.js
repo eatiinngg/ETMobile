@@ -67,6 +67,7 @@
         if (why) ctx.say(why); else ctx.send({ cards: [...picked] });
       }
     },
+    face, red, // 牌面，其他撲克牌遊戲也用，見 ../cards.js
     fan: () => [[0, -34], [21, -17], [38, 0], [45, 17], [51, 34]].map(([c, a]) => card(c).replace('class', `style="--a:${a}deg" class`)).join(''),
     rules: ['點數 2 最大、3 最小；花色黑桃、紅心、方塊、梅花由大到小。',
       '可以出單張、對子、順子、葫蘆、鐵支、同花順。三條和一般同花不能出。',

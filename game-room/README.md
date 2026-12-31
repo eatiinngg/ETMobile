@@ -5,6 +5,8 @@
 | 遊戲 | 資料夾 | 狀態 |
 |---|---|---|
 | 大老二 | `big-two/` | 可以玩，2 到 4 人 |
+| 撿紅點 | `redpoint/` | 可以玩，2 到 4 人 |
+| 10 點半、21 點、百家樂 | `casino/` | 可以玩，1 到 6 人，電腦當莊，一桌打 5、10 或 20 局 |
 | 爆炸貓 | `kittens/` | 可以玩，2 到 5 人 |
 | 修仙冒險 | `quest/` | 可以玩，1 到 4 人合作，可存檔續玩 |
 | 過年紅包保衛戰 | `envelope/` | 可以玩，4 到 7 人，房主先設定人數 |
@@ -15,6 +17,7 @@
 - `room.js`：房間。開房的手機是裁判，保管整副牌
 - 規則測試：`node game-room/big-two/test.js`、`node game-room/kittens/test.js`、`node game-room/quest/test.js`、`node game-room/envelope/test.js`、`node game-room/bang/test.js`、`node game-room/dice-test.js`
 - `dice.js`：3D 骰子，任何遊戲都能用。`Dice.create(canvas).roll([{ sides, value, color, ink }])`，點數由呼叫的人決定，停下後不再重畫
+- `cards.js`、`cards.css`：撲克牌共用的洗牌、牌面、進場動畫和倒數條
 
 整個資料夾是靜態網頁，放到任何 HTTPS 網頁空間就能用。
 
@@ -25,6 +28,7 @@
 | 欄位 | 用途 |
 |---|---|
 | `id` `name` `min` `max` | 代號、名稱、人數 |
+| `poker` | 選用。`true` 代表撲克牌遊戲，選遊戲和看規則時排在「撲克牌」清單，沒有的排在「其他遊戲」 |
 | `deal(人數, random, 玩家, 設定)` | 玩家是 `[{ name, bot }]`。回傳新牌局 `g`。要能轉成 JSON，並有 `g.step`，局面每變一次就加 1 |
 | `act(g, 座位, 動作, random)` | 檢查並套用動作，成功回傳 `null`，失敗回傳原因且不能改到 `g`。動作來自網路，不能信任 |
 | `view(g, 座位)` | 這個座位看得到的資料，不能包含別人的手牌。要有 `turn` 和 `winner` |
@@ -41,6 +45,16 @@
 - 房主的手機要開著遊戲畫面，切走時牌局會暫停，回來後繼續。
 - 公開中繼站免費但不保證服務。
 - 其他玩家離線 45 秒後，輪到他時由電腦代打，回來後可接手。
+
+## 撿紅點
+
+- 計分、每人張數和停頓時間在 `redpoint/rules.js` 開頭，改完執行 `node game-room/redpoint/test.js`。全部 240 分，標準分是 240 除以人數。
+
+## 10 點半、21 點、百家樂
+
+- `casino/table.js` 管下注、籌碼、換局和倒數，各遊戲的檔案只寫發牌、比牌和賠率。起始籌碼、下注單位和秒數在 `table.js` 開頭。
+- 籌碼只是計分，不涉及真錢。真人離線時不會替他下注，已經下的注由電腦打完。
+- 改規則或賠率後執行 `node game-room/casino/test.js 100000`，會列出平均每下注 100 的輸贏。10 點半的莊家停在 6 點（`STOP`），是照這個結果選的。
 
 ## 修仙冒險
 
