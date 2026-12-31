@@ -77,7 +77,7 @@
     const g = v.g, name = i => esc(v.players[i].name), free = !v.busy, me = g.turn === g.seat;
     if (!g.alive[g.seat]) return { tip: '你爆炸出局了，看其他人分勝負', body: '' };
     if (g.phase === 'nope') {
-      const p = g.pending, timer = '<div class="timer"><i></i></div>';
+      const p = g.pending, timer = g.timer ? '<div class="timer"><i></i></div>' : '';
       const what = `${p.by === g.seat ? '你' : name(p.by)}的${kindName(p.kind)}`, state = p.nopes % 2 ? '目前被拒絕' : p.nopes ? '目前仍然有效' : '要拒絕嗎？';
       if (!canAnswer(g)) return { tip: '等其他人回應', body: timer + hand(g, false) };
       if (!g.hand.includes('nope')) return { tip: `${what}${p.nopes ? '，' + state : ''}。你沒有拒絕，自動放行`, body: timer + hand(g, false) };
@@ -128,6 +128,11 @@
         setTimeout(() => { const c = context(); if (c.view?.phase === 'play' && c.view.step === at && canAnswer(c.view.g)) c.send({ type: 'ok' }); }, 1000 + Math.random() * 2000);
       }
     },
+    lobby(v) {
+      const on = v.opts?.timer !== false, sec = K.NOPE_MS / 1000;
+      return v.isHost ? `<button data-do="timer" role="checkbox" aria-checked="${on}" class="kc-check"><i>${on ? '✓' : ''}</i><span>拒絕倒數 ${sec} 秒<small>${on ? '時間到沒拒絕，就當作放行' : '不倒數，等有「拒絕」的人決定'}</small></span></button>`
+        : `<p>${on ? `拒絕倒數 ${sec} 秒` : '拒絕不倒數'}</p>`;
+    },
     // 倒數條用動畫跑，畫面換新時接著原本的進度。
     drawn(el) {
       const bar = el.querySelector('.timer i');
@@ -164,6 +169,7 @@
       want(ctx, b) { commit(ctx, b.dataset.c); },
       cancel(ctx) { mode = null; target = null; ctx.clear(); },
       draw(ctx) { send(ctx, { type: 'draw' }); },
+      timer(ctx) { ctx.set({ timer: !ctx.view.opts.timer }); },
       ok(ctx) { ctx.send({ type: 'ok' }); }, nope(ctx) { ctx.send({ type: 'nope' }); },
       give(ctx) { send(ctx, { type: 'give', card: cards()[0] }); },
       pickup(ctx, b) { send(ctx, { type: 'pick', card: b.dataset.c }); },
@@ -178,6 +184,7 @@
       ...['nope', 'attack', 'skip', 'favor', 'shuffle', 'future'].map(t => `${CARDS[t].name}：${INFO[t]}。`),
       '被攻擊時再出攻擊，下一位要走你剩下的回合再加 2。跳過只抵銷 1 個回合。',
       '組合技任何同名的牌都能湊。兩張相同：隨機抽對方一張。三張相同：指名要一種牌。五張都不同：從棄牌堆拿回一張。',
-      '每次出牌後有 6 秒可以拒絕，拒絕也能被拒絕。沒有「拒絕」的人會自動放行。']
+      '每次出牌後，別人可以拒絕，拒絕也能被拒絕。沒有「拒絕」的人會自動放行。',
+      '開局前房主可以選要不要倒數。有倒數時要在 6 秒內決定；不倒數就等大家都決定完。']
   };
 })(globalThis);
