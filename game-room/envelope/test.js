@@ -31,8 +31,11 @@ assert.deepEqual(E.options(undefined, 5), { seats: 5, timer: false });
 const none = Array.from({ length: 6 }, () => []), all = Array(6).fill(true), nobody = [];
 assert.equal(E.distance({ alive: all, gear: none, chars: nobody }, 0, 3), 3); assert.equal(E.distance({ alive: all, gear: none, chars: nobody }, 0, 5), 1);
 assert.equal(E.distance({ alive: [true, false, true, true, true, true], gear: none, chars: nobody }, 0, 2), 1);
-const gear = none.map(() => []); gear[0] = cards(['near']); gear[3] = cards(['far', 'far']);
-assert.equal(E.distance({ alive: all, gear, chars: nobody }, 0, 3), 4); assert.equal(E.distance({ alive: all, gear, chars: nobody }, 3, 0), 3); assert.equal(E.distance({ alive: all, gear, chars: nobody }, 0, 1), 1);
+const gear = none.map(() => []); gear[0] = cards(['near']); gear[3] = cards(['far']);
+assert.equal(E.distance({ alive: all, gear, chars: nobody }, 0, 3), 3); assert.equal(E.distance({ alive: all, gear, chars: nobody }, 3, 0), 3); assert.equal(E.distance({ alive: all, gear, chars: nobody }, 0, 1), 1);
+
+// 裝備：同名不能重複，射程類只留一張，沒有總數上限
+{ const g = game(R4, ['far far near near hide horn horn phone']); for (const k of ['far', 'near', 'hide', 'horn']) { ok(g, 0, play(k)); if (k !== 'hide') no(g, 0, play(k)); } ok(g, 0, play('phone')); assert.deepEqual(g.gear[0], cards(['far', 'near', 'hide', 'phone'])); }
 
 // 恭喜發財：距離、每回合一張、閃避、扣紅包
 let g = game(R4, ['luck luck horn', 'polite']);

@@ -53,6 +53,7 @@ This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1
 
 - 每種牌在 4、5、6、7 人局的張數寫在 `envelope/rules.js` 開頭的 `CARDS`，身份人數在 `SETUP`，倒數秒數是 `TIMER_MS`。
 - 規則對齊 BANG! 基本版：22 種牌、16 個角色、花色判定。牌量照人數縮放（57、69、80、93 張），花色由 `deck()` 平均分配，和實體牌不同。
+- 牌分兩類，由 `CARDS` 的 `gear` 決定：可裝備（藍底、藍色粗框）和用完就丟（橘底、金色細框）。裝備照原作不限總數，同名不能重複，射程類只留一張。
 - 改完牌量執行 `node game-room/envelope/test.js 1000`，會列出電腦對戰時各陣營的勝率和局長。電腦玩法簡單，勝率只適合拿來比較改前改後。
 - 卡圖在 `envelope/img/`，用 Gemini 生成。換圖時牌、身份、牌背用 288×288，`s-` 開頭的小圖示用 96×96，都是 WebP。角色是 `c-代號`（288）和 `s-c-代號`（96）。
 - 角色和能力在 `CHARS`。改能力後執行 `node game-room/envelope/balance.js 人數 局數`，會列出各角色和同身份平均的勝率差。

@@ -16,9 +16,8 @@
   const SIDE = { lord: '金主陣營', debt: '討債集團', cousin: '內鬼' };
 
   const WHY = { hide: '假裝不在家', traffic: '返鄉塞車', cracker: '大龍炮' }, RANK = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' }, SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
-  const KIND = { hit: '攻擊', safe: '防禦', get: '補充', range: '距離', trap: '判定' };
-  // 牌的外觀：藍框是裝備、金框是一次性；底色是類型。
-  const look = c => ` ${CARDS[kind(c)].type}${CARDS[kind(c)].gear ? ' equip' : ''}`, label = k => `${CARDS[k].gear ? '裝備' : '一次性'}・${KIND[CARDS[k].type]}`;
+  // 牌的外觀：藍底藍粗框可以裝備，橘底金細框用完就丟。
+  const look = c => CARDS[kind(c)].gear ? ' equip' : ' once', label = k => CARDS[k].gear ? '可裝備' : '用完就丟';
   const SMALL = TYPES.filter(t => CARDS[t].gear);
 
   const img = f => `<img src="envelope/img/${f}.webp" alt="" decoding="sync" draggable="false">`;
@@ -30,7 +29,7 @@
   const pip = c => `<b class="pip${'HD'.includes(suit(c)) ? ' red' : ''}">${RANK[rank(c)] || rank(c)}${SUIT[suit(c)]}&#xFE0E;</b>`;
   const face = c => { const { name } = CARDS[kind(c)]; return `${img(kind(c))}${pip(c)}<span${name.length > 5 ? ' class="long"' : ''}>${name}</span>`; };
   // 面前的牌。放不下名字時只留小圖示。
-  const front = (list, named) => `<div class="gear${list.length > 4 ? ' many' : ''}">${list.map(c => `<span class="${CARDS[kind(c)].type}" title="${CARDS[kind(c)].name}">${icon(kind(c))}${named && list.length < 3 ? CARDS[kind(c)].name : ''}</span>`).join('')}</div>`;
+  const front = (list, named) => `<div class="gear${list.length > 4 ? ' many' : ''}">${list.map(c => `<span title="${CARDS[kind(c)].name}">${icon(kind(c))}${named && list.length < 3 ? CARDS[kind(c)].name : ''}</span>`).join('')}</div>`;
   const btn = (id, text, on = true, cls = '', extra = '') => `<button data-do="${id}" ${extra} class="${cls}" ${on ? '' : 'disabled'}>${text}</button>`;
   const money = (hp, max) => `<span class="money" role="img" aria-label="紅包 ${hp} 個，上限 ${max}">${Array.from({ length: max }, (_, i) => `<i${i < hp ? '' : ' class="no"'}></i>`).join('')}</span>`;
   const ordered = g => [...g.hand].sort((a, b) => TYPES.indexOf(kind(a)) - TYPES.indexOf(kind(b)) || rank(a) - rank(b));
@@ -155,7 +154,7 @@
     lobby(v) {
       const o = v.opts, n = v.players.length;
       if (!o) return '';
-      const short = o.seats - n, deck = Object.keys(KIND).flatMap(y => TYPES.filter(t => CARDS[t].type === y)).map(t => `<li>${img(t).replace('<img', `<img class="${CARDS[t].type}${CARDS[t].gear ? ' equip' : ''}"`)}<span>${CARDS[t].name} × ${CARDS[t].count[o.seats - E.min]}<small><b class="tag ${CARDS[t].type}${CARDS[t].gear ? ' equip' : ''}">${label(t)}</b>${INFO[t]}</small></span></li>`).join('');
+      const short = o.seats - n, deck = [...TYPES.filter(t => !CARDS[t].gear), ...SMALL].map(t => `<li>${img(t).replace('<img', `<img class="${look(t).trim()}"`)}<span>${CARDS[t].name} × ${CARDS[t].count[o.seats - E.min]}<small><b class="tag${look(t)}">${label(t)}</b>${INFO[t]}</small></span></li>`).join('');
       return `${v.isHost ? `<div class="games" role="group" aria-label="設定人數">${[4, 5, 6, 7].map(k => `<button class="num" data-do="seats" data-c="${k}" aria-pressed="${k === o.seats}" ${k < n ? 'disabled' : ''}>${k} 人</button>`).join('')}</div>
         <button data-do="timer" role="checkbox" aria-checked="${o.timer}" class="check"><i>${o.timer ? '✓' : ''}</i><span>回應倒數 ${E.TIMER_MS / 1000} 秒<small>時間到沒回應就扣 1 紅包</small></span></button>`
         : `<p>${o.seats} 人局，${o.timer ? `回應倒數 ${E.TIMER_MS / 1000} 秒` : '不倒數'}</p>`}
@@ -237,10 +236,10 @@
       '開局先選角色，角色公開，和身份無關。每人發 2 個選 1 個。只剩 2 人時不能主動補紅包，紅包歸零時仍可用「偷塞紅包」保命。',
       ...Object.values(CHARS).map(k => `${k.name}：${k.skill}${k.less ? '。紅包上限少 1' : ''}。`),
       '起始手牌和紅包一樣多。輪到你時自動抽 2 張，可以出很多張牌，結束時手牌不能比紅包多。',
-      `牌的邊框：藍色粗框是裝備，放在面前一直有效；金色細框用一次就棄掉。底色是類型：紅色${KIND.hit}、綠色${KIND.safe}、橘色${KIND.get}、藍色${KIND.range}、紫色${KIND.trap}。`,
+      '牌分兩類：藍底、藍色粗框的可以裝備，放在面前一直有效；橘底、金色細框的用完就丟。返鄉塞車和大龍炮也是藍底，會放在人面前，等那個人的回合開始時判定。',
       ...TYPES.map(t => `${CARDS[t].name}（${label(t)}）：${INFO[t]}。`),
       '距離是圓桌上較近的那一邊，跳過出局的人，再算上雙方的裝備，最小是 1。沒有裝備時，恭喜發財只能打到距離 1。',
-      '貼圖連發、大聲公、智慧型手機、視訊通話、開直播只能留一個；假裝不在家只能放一張；坐遠一點和坐主桌旁可以疊加。',
+      '裝備沒有總數上限，但同名的牌不能重複。貼圖連發、大聲公、智慧型手機、視訊通話、開直播只能留一張，裝新的就換掉舊的。',
       '判定是翻牌堆最上面的一張牌看花色。面前同時有大龍炮和返鄉塞車時，先判定大龍炮。',
       '淘汰討債集團的人抽 3 張牌。金主淘汰帳房，要棄掉所有手牌和面前的牌。被大龍炮炸出局，或自己找人拼酒卻輸到出局，沒有人領獎或受罰。',
       '房主可以開倒數：15 秒內沒回應就扣 1 紅包；紅包歸零時沒回應，會自動用「偷塞紅包」保命。']
