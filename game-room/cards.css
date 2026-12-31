@@ -1,0 +1,11 @@
+/* 撲克牌遊戲共用：牌背、輪到誰的橫條、倒數條 */
+.card.back{background:repeating-linear-gradient(45deg,#b3222d 0 5px,#c93a44 5px 10px);border:3px solid var(--card)}
+.pk-now{flex:none;margin:0 12px;padding:5px 12px;border-radius:10px;background:#0000003d;text-align:center;font-size:17px;font-weight:700;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-now.mine{background:var(--gold);color:#1c1600}
+.clock{flex:none;height:4px;margin:4px 12px;border-radius:2px;overflow:hidden}
+.clock i{display:block;height:100%;background:var(--gold);transform-origin:left;animation:pk-clock linear both}
+@keyframes pk-clock{to{transform:scaleX(0)}}
+.pk .foe.turn{background:var(--gold);color:#1c1600}
+.pk .foe.turn :is(.st,small){color:inherit}
+.pk .foe.turn strong::before{content:"▶ "}
+@media(max-height:620px){.pk-now{font-size:15px;padding-block:2px}.clock{margin-block:2px}}

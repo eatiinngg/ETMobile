@@ -1,0 +1,22 @@
+/* 撿紅點 */
+.rp .foes{padding-top:2px}
+.rp .foe .n{font-size:24px}
+#table.rp{overflow-y:auto}
+.rp-mid{flex:1 0 auto;display:flex;flex-direction:column;gap:8px;padding:6px 12px}
+.rp-act{flex:none;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;min-height:84px}
+.rp-deck{--w:44px;display:grid;justify-items:center;font-size:12px;color:var(--soft)}
+.rp-show{--w:50px;display:flex;align-items:center;gap:6px;min-height:72px;padding:0 10px;border-radius:12px;background:#0000002e}
+.rp-show p{margin-left:6px;font-size:15px;line-height:1.35}
+.rp-show .big{display:block;color:var(--gold);font-size:19px;font-weight:800}
+.rp-table{--w:clamp(44px,13vw,58px);margin:auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.rp-table .card.new{box-shadow:0 0 0 3px #fff}
+.rp .card.hit{box-shadow:0 0 0 4px var(--gold),0 0 14px #ffd23fb0}
+.rp .hand{padding-top:12px}
+.rp .hand .card.can::after{content:"";position:absolute;left:12%;right:12%;top:-7px;height:4px;border-radius:2px;background:var(--gold)}
+.rp .hand .card.on.can::after{display:none}
+.rp .minis .card{--w:26px}
+@media(max-height:620px){.rp-act{min-height:62px}.rp-deck{--w:32px}.rp-show{--w:38px;min-height:56px}.rp-table{--w:42px;gap:5px}.rp .foe{padding:3px}.rp .foe .n{font-size:20px}.rp .foe .st{min-height:0;line-height:16px}.rp .acts{margin-top:6px}}
+/* 桌上牌多時縮小，盡量不用捲動 */
+.rp-table.some{--w:44px;gap:6px}.rp-table.lots{--w:37px;gap:5px}
+@media(max-height:740px){.rp .foe .n{font-size:20px}.rp .foe{padding:3px}.rp-act{min-height:70px}.rp-deck{--w:36px}.rp-show{--w:42px;min-height:62px}.rp-table{--w:46px;gap:6px}}
+@media(max-height:620px){.rp-show{min-height:56px}.rp-table.some{--w:38px;gap:4px}.rp-table.lots{--w:33px;gap:3px}}
