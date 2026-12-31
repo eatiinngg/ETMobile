@@ -12,30 +12,31 @@
 //   save   g.ask.save 的紅包歸零，手上的「偷塞紅包」夠保命，決定要不要用
 //   over   分出勝負，g.winner 是獲勝陣營
 (function (root) {
+  // type：畫面用底色區分的類型。gear：可以裝備（放在面前），畫面用邊框區分。
   // count：4、5、6、7 人局各放幾張。要調整牌量改這裡，改完跑 test.js 看各陣營勝率。
   const CARDS = {
-    luck: { name: '恭喜發財', count: [17, 20, 25, 28], target: true },
-    polite: { name: '太客氣了', count: [8, 10, 12, 14] },
-    sneak: { name: '偷塞紅包', count: [4, 5, 6, 7] },
-    borrow: { name: '借我保管', count: [3, 4, 4, 5], target: true },
-    age: { name: '歲數不小囉', count: [3, 4, 4, 5], target: true },
-    drink: { name: '划拳拼酒', count: [2, 3, 3, 4], target: true },
-    group: { name: '家族群組討紅包', count: [2, 2, 2, 3] },
-    visit: { name: '挨家挨戶拜年', count: [1, 1, 1, 1] },
-    lottery: { name: '發票中獎', count: [2, 2, 2, 3] },
-    bonus: { name: '年終獎金', count: [1, 1, 1, 1] },
-    swap: { name: '交換禮物', count: [1, 2, 2, 2] },
-    dinner: { name: '吃年夜飯', count: [1, 1, 1, 1] },
-    far: { name: '坐遠一點', count: [1, 2, 2, 2], gear: true },
-    near: { name: '坐主桌旁', count: [1, 1, 1, 2], gear: true },
-    sticker: { name: '貼圖連發', count: [1, 1, 2, 2], gear: true, range: 1 },
-    horn: { name: '大聲公', count: [2, 2, 3, 3], gear: true, range: 2 },
-    phone: { name: '智慧型手機', count: [1, 1, 1, 2], gear: true, range: 3 },
-    video: { name: '視訊通話', count: [1, 1, 1, 1], gear: true, range: 4 },
-    live: { name: '開直播', count: [1, 1, 1, 1], gear: true, range: 5 },
-    hide: { name: '假裝不在家', count: [1, 2, 2, 2], gear: true },
-    traffic: { name: '返鄉塞車', count: [2, 2, 3, 3], gear: true, target: true },
-    cracker: { name: '大龍炮', count: [1, 1, 1, 1], gear: true }
+    luck: { name: '恭喜發財', type: 'hit', count: [17, 20, 25, 28], target: true },
+    polite: { name: '太客氣了', type: 'safe', count: [8, 10, 12, 14] },
+    sneak: { name: '偷塞紅包', type: 'get', count: [4, 5, 6, 7] },
+    borrow: { name: '借我保管', type: 'hit', count: [3, 4, 4, 5], target: true },
+    age: { name: '歲數不小囉', type: 'hit', count: [3, 4, 4, 5], target: true },
+    drink: { name: '划拳拼酒', type: 'hit', count: [2, 3, 3, 4], target: true },
+    group: { name: '家族群組討紅包', type: 'hit', count: [2, 2, 2, 3] },
+    visit: { name: '挨家挨戶拜年', type: 'hit', count: [1, 1, 1, 1] },
+    lottery: { name: '發票中獎', type: 'get', count: [2, 2, 2, 3] },
+    bonus: { name: '年終獎金', type: 'get', count: [1, 1, 1, 1] },
+    swap: { name: '交換禮物', type: 'get', count: [1, 2, 2, 2] },
+    dinner: { name: '吃年夜飯', type: 'get', count: [1, 1, 1, 1] },
+    far: { name: '坐遠一點', type: 'range', count: [1, 2, 2, 2], gear: true },
+    near: { name: '坐主桌旁', type: 'range', count: [1, 1, 1, 2], gear: true },
+    sticker: { name: '貼圖連發', type: 'range', count: [1, 1, 2, 2], gear: true, range: 1 },
+    horn: { name: '大聲公', type: 'range', count: [2, 2, 3, 3], gear: true, range: 2 },
+    phone: { name: '智慧型手機', type: 'range', count: [1, 1, 1, 2], gear: true, range: 3 },
+    video: { name: '視訊通話', type: 'range', count: [1, 1, 1, 1], gear: true, range: 4 },
+    live: { name: '開直播', type: 'range', count: [1, 1, 1, 1], gear: true, range: 5 },
+    hide: { name: '假裝不在家', type: 'safe', count: [1, 2, 2, 2], gear: true },
+    traffic: { name: '返鄉塞車', type: 'trap', count: [2, 2, 3, 3], gear: true, target: true },
+    cracker: { name: '大龍炮', type: 'trap', count: [1, 1, 1, 1], gear: true }
   };
   const TYPES = Object.keys(CARDS);
   const ROLES = { lord: { name: '金主', side: 'lord' }, heir: { name: '帳房', side: 'lord' }, debt: { name: '討債集團', side: 'debt' }, cousin: { name: '內鬼', side: 'cousin' } };

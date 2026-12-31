@@ -4,18 +4,21 @@
   const INFO = {
     luck: '指定距離內的人，對方沒出「太客氣了」就扣 1 紅包。每回合限 1 張', polite: '被恭喜發財時打出，就不會扣紅包',
     sneak: '自己補 1 紅包，紅包歸零時也能保命', borrow: '搶走距離 1 的人一張手牌，或面前的牌', age: '讓任何一個人棄掉一張手牌，或面前的牌',
-    group: '其他人都要打出「恭喜發財」，否則扣 1 紅包', dinner: '所有人都補 1 紅包', far: '裝備：別人看你的距離 +1',
-    near: '裝備：你看別人的距離 -1', horn: '裝備：恭喜發財可以打到距離 2', phone: '裝備：恭喜發財可以打到距離 3',
-    video: '裝備：恭喜發財可以打到距離 4', live: '裝備：恭喜發財可以打到距離 5', sticker: '裝備：恭喜發財不限張數，但只打得到距離 1',
+    group: '其他人都要打出「恭喜發財」，否則扣 1 紅包', dinner: '所有人都補 1 紅包', far: '別人看你的距離 +1',
+    near: '你看別人的距離 -1', horn: '恭喜發財可以打到距離 2', phone: '恭喜發財可以打到距離 3',
+    video: '恭喜發財可以打到距離 4', live: '恭喜發財可以打到距離 5', sticker: '恭喜發財不限張數，但只打得到距離 1',
     drink: '和任何一個人輪流打出「恭喜發財」，對方先出，先出不來的人扣 1 紅包', visit: '其他人都要打出「太客氣了」，否則扣 1 紅包。不限距離，也不算這回合的恭喜發財',
     lottery: '抽 2 張牌', bonus: '抽 3 張牌', swap: '翻開和人數一樣多的牌，從你開始每人挑 1 張',
-    hide: '裝備：被恭喜發財或拜年時自動判定，翻到紅心就不用給', traffic: '放到金主以外的人面前。他的回合開始時判定，翻到紅心才到得了，否則跳過那回合',
+    hide: '被恭喜發財或拜年時自動判定，翻到紅心就不用給', traffic: '放到金主以外的人面前。他的回合開始時判定，翻到紅心才到得了，否則跳過那回合',
     cracker: '放在自己面前。下次輪到你時判定，翻到黑桃 2 到 9 就爆炸，扣 3 紅包；沒爆就傳給下一位'
   };
   const GOAL = { lord: '淘汰所有討債集團和內鬼', heir: '幫金主淘汰討債集團和內鬼', debt: '讓金主出局', cousin: '活到最後，只剩你一個人' };
   const SIDE = { lord: '金主陣營', debt: '討債集團', cousin: '內鬼' };
 
   const WHY = { hide: '假裝不在家', traffic: '返鄉塞車', cracker: '大龍炮' }, RANK = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' }, SUIT = { S: '♠', H: '♥', D: '♦', C: '♣' };
+  const KIND = { hit: '攻擊', safe: '防禦', get: '補充', range: '距離', trap: '判定' };
+  // 牌的外觀：藍框是裝備、金框是一次性；底色是類型。
+  const look = c => ` ${CARDS[kind(c)].type}${CARDS[kind(c)].gear ? ' equip' : ''}`, label = k => `${CARDS[k].gear ? '裝備' : '一次性'}・${KIND[CARDS[k].type]}`;
   const SMALL = TYPES.filter(t => CARDS[t].gear);
 
   const img = f => `<img src="envelope/img/${f}.webp" alt="" decoding="sync" draggable="false">`;
@@ -27,7 +30,7 @@
   const pip = c => `<b class="pip${'HD'.includes(suit(c)) ? ' red' : ''}">${RANK[rank(c)] || rank(c)}${SUIT[suit(c)]}&#xFE0E;</b>`;
   const face = c => { const { name } = CARDS[kind(c)]; return `${img(kind(c))}${pip(c)}<span${name.length > 5 ? ' class="long"' : ''}>${name}</span>`; };
   // 面前的牌。放不下名字時只留小圖示。
-  const front = (list, named) => `<div class="gear${list.length > 4 ? ' many' : ''}">${list.map(c => `<span${['traffic', 'cracker'].includes(kind(c)) ? ' class="bad"' : ''} title="${CARDS[kind(c)].name}">${icon(kind(c))}${named && list.length < 3 ? CARDS[kind(c)].name : ''}</span>`).join('')}</div>`;
+  const front = (list, named) => `<div class="gear${list.length > 4 ? ' many' : ''}">${list.map(c => `<span class="${CARDS[kind(c)].type}" title="${CARDS[kind(c)].name}">${icon(kind(c))}${named && list.length < 3 ? CARDS[kind(c)].name : ''}</span>`).join('')}</div>`;
   const btn = (id, text, on = true, cls = '', extra = '') => `<button data-do="${id}" ${extra} class="${cls}" ${on ? '' : 'disabled'}>${text}</button>`;
   const money = (hp, max) => `<span class="money" role="img" aria-label="紅包 ${hp} 個，上限 ${max}">${Array.from({ length: max }, (_, i) => `<i${i < hp ? '' : ' class="no"'}></i>`).join('')}</span>`;
   const ordered = g => [...g.hand].sort((a, b) => TYPES.indexOf(kind(a)) - TYPES.indexOf(kind(b)) || rank(a) - rank(b));
@@ -53,7 +56,8 @@
     let s = INFO[k];
     if (k === 'luck' && (me === 'toast' || g.gear[g.seat].some(x => kind(x) === 'sticker'))) s = s.replace('每回合限 1 張', '每回合不限張數');
     if (k === 'luck' && me === 'proud') s = s.replace('沒出「太客氣了」', '沒出 2 張「太客氣了」');
-    return k !== kind(c) ? `當「${CARDS[k].name}」用：${s}` : k === 'luck' && me === 'sales' ? s + '。也能當「太客氣了」' : s;
+    s = `【${label(kind(c))}】${s}`;
+    return k !== kind(c) ? s.replace('】', `】當「${CARDS[k].name}」用：`) : k === 'luck' && me === 'sales' ? s + '。也能當「太客氣了」' : s;
   };
   const healing = g => g.chars[g.seat] === 'granny' && myTurn(g) && chosen(g) && !g.healed && g.hp[g.seat] < g.max[g.seat] && g.alive.filter(Boolean).length > 2;
 
@@ -104,7 +108,7 @@
 
   function mine(v, esc) {
     const g = v.g, who = namer(v, esc), free = !v.busy, cards = ordered(g), c = chosen(g);
-    const hand = `<div class="eh">${cards.map((t, i) => `<button class="kc${picked.includes(i) ? ' on' : ''}${myTurn(g) && mode !== 'drop' && E.playable(g, t) ? ' dim' : ''}" data-do="card" data-c="${i}" aria-pressed="${picked.includes(i)}">${face(t)}</button>`).join('') || '<p class="say">沒有手牌</p>'}</div>`;
+    const hand = `<div class="eh">${cards.map((t, i) => `<button class="kc${look(t)}${picked.includes(i) ? ' on' : ''}${myTurn(g) && mode !== 'drop' && E.playable(g, t) ? ' dim' : ''}" data-do="card" data-c="${i}" aria-pressed="${picked.includes(i)}">${face(t)}</button>`).join('') || '<p class="say">沒有手牌</p>'}</div>`;
     const wait = !g.ask ? `${who(g.turn).trim()}的回合` : `等${(g.phase === 'save' ? [g.ask.save] : g.phase === 'swap' ? [g.ask.left[0]] : g.ask.left).map(who).join('、').replace(/\s+/g, ' ')}${g.phase === 'swap' ? '挑禮物' : '回應'}`;
     const why = c && E.playable(g, c), aim = c && CARDS[E.kindOf(g, c)].target;
     const acts = `<div class="acts">${healing(g) ? btn('heal', '棄牌補 1', free) : ''}${btn('play', aim && !why ? '選一個人' : c && CARDS[kind(c)].gear ? '裝備' : '出牌', free && c && !why && !aim, 'go')}${btn('end', '結束回合', free, c ? '' : 'go')}</div>`;
@@ -114,7 +118,7 @@
       return { tip: `${about === g.seat ? '你' : esc(v.players[about].name)}是${k.name}（${k.trait}）：${k.skill}`, html: hand + (myTurn(g) ? acts : '') };
     }
     const own = [...new Set(cards.map(kind))].map(t => CARDS[t].name + (cards.filter(x => kind(x) === t).length > 1 ? `×${cards.filter(x => kind(x) === t).length}` : '')).join('、') || '0 張牌';
-    const row = (list, act, on) => `<div class="eh pick">${list.map(t => `<button class="kc" data-do="${act}" data-c="${t}" ${on ? '' : 'disabled'}>${face(t)}</button>`).join('')}</div>`;
+    const row = (list, act, on) => `<div class="eh pick">${list.map(t => `<button class="kc${look(t)}" data-do="${act}" data-c="${t}" ${on ? '' : 'disabled'}>${face(t)}</button>`).join('')}</div>`;
     if (g.look) return { tip: `選 1 張放回牌堆，其他 2 張留著。你手上有${own}`, html: row(g.look, 'keep', free) };
     if (g.phase === 'swap') return { tip: picking(g) ? `交換禮物，挑 1 張。你手上有${own}` : `交換禮物，${wait}`, html: row(g.ask.cards, 'choose', free && picking(g)) };
     if (drawing(g)) {
@@ -128,7 +132,7 @@
     }
     if (mode === 'from') return {
       tip: `${kind(c) === 'age' ? '要棄掉' : '要拿'}${who(target).trim()}的哪一張？`,
-      html: `<div class="eh pick">${g.counts[target] ? `<button class="kc back" data-do="from" data-c="hand" ${free ? '' : 'disabled'}>${img('back')}<span>隨機手牌</span></button>` : ''}${g.gear[target].map(t => `<button class="kc" data-do="from" data-c="${t}" ${free ? '' : 'disabled'}>${face(t)}</button>`).join('')}</div><div class="acts">${btn('cancel', '取消')}</div>`
+      html: `<div class="eh pick">${g.counts[target] ? `<button class="kc back" data-do="from" data-c="hand" ${free ? '' : 'disabled'}>${img('back')}<span>隨機手牌</span></button>` : ''}${g.gear[target].map(t => `<button class="kc${look(t)}" data-do="from" data-c="${t}" ${free ? '' : 'disabled'}>${face(t)}</button>`).join('')}</div><div class="acts">${btn('cancel', '取消')}</div>`
     };
     const tip = !c ? '輪到你，點一張牌看說明或出牌' : why ? `${info(g, c)}（${why}）` : aim ? `${info(g, c)}。點上面亮起來的人` : info(g, c);
     return { tip, html: hand + acts };
@@ -151,7 +155,7 @@
     lobby(v) {
       const o = v.opts, n = v.players.length;
       if (!o) return '';
-      const short = o.seats - n, deck = TYPES.map((t, i) => `<li>${img(t)}<span>${CARDS[t].name} × ${CARDS[t].count[o.seats - E.min]}<small>${INFO[t]}</small></span></li>`).join('');
+      const short = o.seats - n, deck = Object.keys(KIND).flatMap(y => TYPES.filter(t => CARDS[t].type === y)).map(t => `<li>${img(t).replace('<img', `<img class="${CARDS[t].type}${CARDS[t].gear ? ' equip' : ''}"`)}<span>${CARDS[t].name} × ${CARDS[t].count[o.seats - E.min]}<small><b class="tag ${CARDS[t].type}${CARDS[t].gear ? ' equip' : ''}">${label(t)}</b>${INFO[t]}</small></span></li>`).join('');
       return `${v.isHost ? `<div class="games" role="group" aria-label="設定人數">${[4, 5, 6, 7].map(k => `<button class="num" data-do="seats" data-c="${k}" aria-pressed="${k === o.seats}" ${k < n ? 'disabled' : ''}>${k} 人</button>`).join('')}</div>
         <button data-do="timer" role="checkbox" aria-checked="${o.timer}" class="check"><i>${o.timer ? '✓' : ''}</i><span>回應倒數 ${E.TIMER_MS / 1000} 秒<small>時間到沒回應就扣 1 紅包</small></span></button>`
         : `<p>${o.seats} 人局，${o.timer ? `回應倒數 ${E.TIMER_MS / 1000} 秒` : '不倒數'}</p>`}
@@ -182,7 +186,7 @@
       return `<div id="table" class="env"><div class="bag"></div>
       <div class="bar"><span>第 ${v.round} 局，你 ${v.players[g.seat].score} 分</span>${leave}</div>
       <button class="role" data-do="peek" aria-expanded="${open}">${open ? icon(role) : '<b>?</b>'}<span>${open ? `你是${ROLES[role].name}<small>${GOAL[role]}</small>` : '你的身份<small>點一下翻開，別讓旁邊的人看到</small>'}</span></button>${pick ? choose(v, esc) + (status ? `<div class="tip">${status}</div>` : '') + '</div>' : `
-      <div class="ring r${n - 1}">${foes}<div class="hub"><div class="pile">${img('back')}<span>牌堆<br>${g.deck} 張</span></div>${g.last ? `<div class="kc sm">${face(g.last)}</div>` : '<div class="kc sm none"></div>'}</div></div>
+      <div class="ring r${n - 1}">${foes}<div class="hub"><div class="pile">${img('back')}<span>牌堆<br>${g.deck} 張</span></div>${g.last ? `<div class="kc sm${look(g.last)}">${face(g.last)}</div>` : '<div class="kc sm none"></div>'}</div></div>
       <ul class="klog" aria-label="戰況">${g.log.slice(-3).map(e => `<li>${sentence(e, who).trim()}</li>`).join('')}</ul>
       <section class="me${on ? ' turn' : ''}" aria-label="你的手牌">
         <div class="own">${char ? `<button class="mychr" data-do="about" data-c="${g.seat}">${icon('c-' + char)}${CHARS[char].name}</button>` : ''}${money(g.hp[g.seat], g.max[g.seat])}${front(g.gear[g.seat], true)}</div>
@@ -233,7 +237,8 @@
       '開局先選角色，角色公開，和身份無關。每人發 2 個選 1 個。只剩 2 人時不能主動補紅包，紅包歸零時仍可用「偷塞紅包」保命。',
       ...Object.values(CHARS).map(k => `${k.name}：${k.skill}${k.less ? '。紅包上限少 1' : ''}。`),
       '起始手牌和紅包一樣多。輪到你時自動抽 2 張，可以出很多張牌，結束時手牌不能比紅包多。',
-      ...TYPES.map(t => `${CARDS[t].name}：${INFO[t]}。`),
+      `牌的邊框：藍色粗框是裝備，放在面前一直有效；金色細框用一次就棄掉。底色是類型：紅色${KIND.hit}、綠色${KIND.safe}、橘色${KIND.get}、藍色${KIND.range}、紫色${KIND.trap}。`,
+      ...TYPES.map(t => `${CARDS[t].name}（${label(t)}）：${INFO[t]}。`),
       '距離是圓桌上較近的那一邊，跳過出局的人，再算上雙方的裝備，最小是 1。沒有裝備時，恭喜發財只能打到距離 1。',
       '貼圖連發、大聲公、智慧型手機、視訊通話、開直播只能留一個；假裝不在家只能放一張；坐遠一點和坐主桌旁可以疊加。',
       '判定是翻牌堆最上面的一張牌看花色。面前同時有大龍炮和返鄉塞車時，先判定大龍炮。',
