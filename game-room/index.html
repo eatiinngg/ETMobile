@@ -312,6 +312,28 @@ globalThis.Store = {
   $('code').value = code;
   if (code && !$('home').hidden) $('name').focus();
   addEventListener('hashchange', () => { if (!room) { $('code').value = linked(); } });
+
+  // GitHub Pages 會讓瀏覽器暫存 10 分鐘，剛更新時會看到舊版，或新舊檔案混在一起。
+  // 所以每次打開都問一下網站的更新時間，變了就把檔案全部重新下載，再重新整理一次。
+  let touched = false;
+  for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = true; });
+  async function freshen() {
+    touched = false;
+    try {
+      const page = location.pathname + location.search, build = (await fetch(page, { method: 'HEAD', cache: 'no-store' })).headers.get('last-modified'), known = Store.get('build');
+      if (!build || Date.parse(build) <= Date.parse(known)) return;
+      // 第一次來的人，剛下載的就是新版。
+      if (!known && !me && !Store.get('name')) return Store.set('build', build);
+      const files = [...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x => x.src || x.href);
+      const got = await Promise.all([page, ...files].map(f => fetch(f, { cache: 'reload' }).then(r => (r.ok || r.status === 404) && r.arrayBuffer())));
+      if (!got.every(Boolean)) return;
+      Store.set('build', build);
+      // 已經開始操作就不打斷，下次打開自然是新版。
+      if (!touched) location.reload();
+    } catch {} // 沒有網路就照用現在的版本
+  }
+  freshen();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && view?.phase !== 'play') freshen(); });
 }
 </script>
 </body>
