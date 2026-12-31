@@ -9,6 +9,16 @@
   const MOVES = { hit: '要牌', stand: '停牌', double: '加倍', split: '分牌' };
   const pill = (t, cls = '') => `<span class="cz-pt ${cls}">${t}</span>`;
 
+  // 房間裡選打幾局、打完後的結算表。梭哈也用（見 ../showhand/ui.js）。
+  const lobby = (G, intro) => v => `<div class="cz-opt" role="group" aria-label="一桌打幾局"><span>打幾局</span>${G.HANDS.map(n => `<button data-do="hands" data-c="${n}" aria-pressed="${v.opts?.hands === n}" ${v.isHost ? '' : 'disabled'}>${n}</button>`).join('')}</div>
+        <p class="soft">${intro}每人 ${G.START} 籌碼開始，只是計分用，不涉及真錢。</p>`;
+  const over = G => (v, esc) => {
+    const g = v.g, list = v.players.map((p, i) => ({ ...p, i, net: g.net[i] })).sort((a, b) => b.net - a.net), my = g.net[v.seat];
+    return `<h1>${my > 0 ? `你贏了 ${my}` : my < 0 ? `你輸了 ${-my}` : '你沒輸沒贏'}</h1>
+        <table><thead><tr><th>${G.name}，共 ${g.total} 局</th><th>這桌</th><th>累計</th></tr></thead><tbody>${list.map(p => `<tr><td>${p.i === v.seat ? '你' : esc(p.name)}${g.loans[p.i] ? `<br><small class="soft">借過 ${g.loans[p.i]} 次</small>` : ''}</td><td>${signed(p.net)}</td><td><strong>${signed(p.score)}</strong></td></tr>`).join('')}</tbody></table>`;
+  };
+  Object.assign(root.Casino, { lobby, over });
+
   // 一手牌的點數。有蓋著的牌就先不寫。
   const points = {
     tenhalf(cards) { const t = T.tag(cards); return t === 'bust' ? pill('爆牌', 'bust') : t === 'five' ? pill('過五關', 'good') : t === 'ten' ? pill('10 點半', 'good') : pill(T.label(T.half(cards))); },
@@ -62,8 +72,7 @@
 
     G.ui = {
       again: true, hint: '你的手機負責發牌，玩的時候請讓畫面開著。一個人也能玩。', drawn,
-      lobby: v => `<div class="cz-opt" role="group" aria-label="一桌打幾局"><span>打幾局</span>${G.HANDS.map(n => `<button data-do="hands" data-c="${n}" aria-pressed="${v.opts?.hands === n}" ${v.isHost ? '' : 'disabled'}>${n}</button>`).join('')}</div>
-        <p class="soft">電腦當莊。每人 ${G.START} 籌碼開始，只是計分用，不涉及真錢。</p>`,
+      lobby: lobby(G, '電腦當莊。'),
       update(v) {
         if (v.phase !== 'play') { key = ''; step = null; return; }
         const k = v.code + v.round + ':' + v.g.hand;
@@ -82,11 +91,7 @@
         ${foes ? `<div class="cz-foes${n > 4 ? " many" : ""}">${foes}</div>` : ''}
         <section class="me${on ? ' turn' : ''}" data-seat="${me}" aria-label="你的牌和下注"><div class="tip" role="status">${status || (v.busy ? '送出中…' : m.tip)}</div>${m.html}</section></div>`;
       },
-      over(v, esc) {
-        const g = v.g, list = v.players.map((p, i) => ({ ...p, i, net: g.net[i] })).sort((a, b) => b.net - a.net), my = g.net[v.seat];
-        return `<h1>${my > 0 ? `你贏了 ${my}` : my < 0 ? `你輸了 ${-my}` : '你沒輸沒贏'}</h1>
-        <table><thead><tr><th>${G.name}，共 ${g.total} 局</th><th>這桌</th><th>累計</th></tr></thead><tbody>${list.map(p => `<tr><td>${p.i === v.seat ? '你' : esc(p.name)}${g.loans[p.i] ? `<br><small class="soft">借過 ${g.loans[p.i]} 次</small>` : ''}</td><td>${signed(p.net)}</td><td><strong>${signed(p.score)}</strong></td></tr>`).join('')}</tbody></table>`;
-      },
+      over: over(G),
       actions: {
         hands(ctx, b) { ctx.set({ hands: +b.dataset.c }); },
         chip(ctx, b) { chip = +b.dataset.c; ctx.draw(); },

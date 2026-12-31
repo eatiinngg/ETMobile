@@ -115,5 +115,5 @@
       Object.assign(g, { phase: 'draw', turn: -1, at: 0 });
     }
   };
-  root.Casino = { make, Turns, sum };
+  root.Casino = { make, Turns, sum, START, UNIT, HANDS };
 })(globalThis);

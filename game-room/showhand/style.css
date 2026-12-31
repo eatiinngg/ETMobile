@@ -1,0 +1,33 @@
+/* 梭哈。籌碼、點數標籤和輸贏顏色用 ../casino/style.css */
+.sh-foes{flex:none;display:grid;gap:6px;padding:0 10px;justify-content:center;--w:44px;--lap:-12px;grid-template-columns:repeat(2,minmax(0,220px))}
+.sh-foes.n1{grid-template-columns:minmax(0,340px);--w:58px;--lap:-6px}
+.sh-foes.n3{grid-template-columns:repeat(6,minmax(0,74px))}.sh-foes.n3 .foe{grid-column:span 2}.sh-foes.n3{--w:33px;--lap:-13px}
+.sh-foes .foe{max-width:none;padding:4px 4px 3px;border-width:2px;transition:opacity .3s}
+.sh-foes .foe strong{display:inline-block;max-width:55%;vertical-align:bottom}
+.sh-foes.n3 .foe strong{display:block;max-width:none}
+.sh-chips{font-size:12px;color:var(--soft);margin-left:6px}.sh-foes.n3 .sh-chips{margin:0}
+.sh .foe.won{border-color:var(--gold);background:#2a4c1e}
+.sh .out .sh-hand{opacity:.35;filter:grayscale(1)}
+.sh-foes .out{opacity:.7}
+.sh-hand{display:flex;justify-content:center;min-height:calc(var(--w)*1.42);margin:3px 0}
+.sh-hand .card+.card{margin-left:var(--lap)}
+.sh .cz-pt{font-size:13px}.sh .cz-pt small{font-weight:500;opacity:.8}
+.sh .foe .st{min-height:19px;line-height:19px;font-weight:700}
+.sh-mid{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 12px;min-height:58px}
+.sh-pot{font-size:14px;color:var(--soft);line-height:1.1;text-align:center}.sh-pot b{display:block;font-size:30px;color:var(--gold);font-variant-numeric:tabular-nums}
+.sh-act span{display:inline-block;padding:5px 14px;border-radius:99px;background:#0000004d;font-size:17px;font-weight:700}
+.sh-act.up span{background:#fff;color:#0b2656}
+.sh-act.all span{background:var(--red);color:#fff;font-size:26px;font-weight:900;box-shadow:0 0 0 3px var(--gold),0 0 26px #ffd23f80}
+.sh-act.win span{background:var(--gold);color:#1c1600;font-size:22px;font-weight:800}
+.sh-act.fold span{color:var(--soft)}
+.sh-own{display:flex;align-items:center;justify-content:center;gap:14px;--w:58px;--lap:-8px}
+.sh-own .hole{box-shadow:0 0 0 3px var(--gold);margin-right:14px}
+.sh-put{min-width:58px;text-align:center;font-size:20px;line-height:1.2}.sh-put small{display:block;font-size:12px;color:var(--soft)}
+.sh-raise{margin-top:8px}.sh .cz-chips button{width:46px;height:46px}
+.sh-raise .c20{background:#5c6675}.sh-raise .c60{background:#1d6e46}.sh-raise .c200{background:#8a2a7c}
+.sh .acts{margin-top:8px}.sh .acts .ok{background:var(--green)}.sh .acts .red{background:var(--red)}
+@media(max-height:740px){.sh-foes{--w:36px;--lap:-9px}.sh-foes.n1{--w:50px}.sh-foes.n3{--w:30px;--lap:-11px}.sh-foes .foe{padding-block:2px 1px}.sh-mid{min-height:48px;padding-block:4px}.sh-pot b{font-size:26px}.sh-own{--w:50px}.sh-act.all span{font-size:22px}}
+@media(max-height:620px){.sh-foes{--w:29px;--lap:-6px;gap:4px}.sh-foes.n1{--w:46px}.sh-foes.n3{--w:27px;--lap:-9px}.sh .foe .st{line-height:15px;min-height:15px;font-size:12px}.sh .cz-pt{font-size:12px;line-height:1.35}.sh-hand{margin:1px 0}.sh-foes .foe strong{font-size:13px;line-height:1.3}.sh-chips{font-size:11px}
+.sh-mid{min-height:32px;padding-block:0}.sh-pot{display:flex;gap:6px;align-items:center}.sh-pot b{font-size:21px}.sh-act span{font-size:15px;padding:2px 12px}.sh-act.all span,.sh-act.win span{font-size:18px}
+.sh-own{--w:42px}.sh-raise,.sh .acts{margin-top:5px}.sh .cz-chips button{width:44px;height:38px;border-radius:19px}}
+@media(max-width:350px){.sh .acts{gap:5px}.sh .acts button{font-size:13px;padding:0}}
