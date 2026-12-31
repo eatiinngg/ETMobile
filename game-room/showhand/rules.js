@@ -78,9 +78,10 @@
     g.hand++; fresh(g, random);
   }
 
-  // 現在能加的上限。最後一張發完才能梭哈。
-  const room = (g, i) => (g.raises >= MAX_RAISES ? 0 : Math.max(0, Math.min(MAX_RAISE, g.chips[i] - (g.top - g.bet[i]))));
-  const allIn = (g, i) => g.cards[i].length === 5 && g.chips[i] > g.top - g.bet[i];
+  // 現在能加的上限。最後一張發完才能梭哈。其他人都全押了就不能再加，加了也沒有人能跟。
+  const alone = (g, i) => !live(g).some(k => k !== i && g.chips[k] > 0);
+  const room = (g, i) => (g.raises >= MAX_RAISES || alone(g, i) ? 0 : Math.max(0, Math.min(MAX_RAISE, g.chips[i] - (g.top - g.bet[i]))));
+  const allIn = (g, i) => g.cards[i].length === 5 && !alone(g, i) && g.chips[i] > g.top - g.bet[i];
 
   function act(g, seat, m, random) {
     if (g.phase === 'show') {
@@ -99,10 +100,10 @@
     } else if (m.type === 'call') {
       pay(g, seat, due); a = { t: !due ? 'check' : g.chips[seat] ? 'call' : 'all', n: due };
     } else if (m.type === 'raise' || m.type === 'all') {
-      if (m.type === 'all' && !allIn(g, seat)) return g.cards[seat].length < 5 ? '最後一張發完才能梭哈' : '籌碼不夠加注';
+      if (m.type === 'all' && !allIn(g, seat)) return g.cards[seat].length < 5 ? '最後一張發完才能梭哈' : alone(g, seat) ? '其他人都全押了' : '籌碼不夠加注';
       if (m.type === 'raise') {
         if (!Number.isInteger(m.n) || m.n < UNIT || m.n % UNIT) return `加注要是 ${UNIT} 的倍數`;
-        if (m.n > room(g, seat)) return g.raises >= MAX_RAISES ? '這輪不能再加注了' : g.chips[seat] < due + m.n ? '籌碼不夠' : `一次最多加 ${MAX_RAISE}`;
+        if (m.n > room(g, seat)) return alone(g, seat) ? '其他人都全押了' : g.raises >= MAX_RAISES ? '這輪不能再加注了' : g.chips[seat] < due + m.n ? '籌碼不夠' : `一次最多加 ${MAX_RAISE}`;
       }
       const n = m.type === 'all' ? g.chips[seat] : due + m.n;
       pay(g, seat, n); g.top = g.bet[seat]; g.raises++; g.acted.fill(false);

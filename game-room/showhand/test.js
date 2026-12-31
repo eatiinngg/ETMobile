@@ -54,6 +54,10 @@ const finish = g => { for (let i = 0; g.phase !== 'show'; i++) { assert(i < 40);
   for (let i = 0; i < 4; i++) ok(g, i % 2, 'raise', 20);
   no(g, 0, { type: 'raise', n: 20 }); ok(g, 0, 'call'); assert.equal(g.cards[0].length, 3);
 }
+{ // 對手全押後只能跟或蓋牌
+  const g = deal(['8c As Ac 9d 9h', '8d Ks Kd Kh 10c'], [100, 980]); ok(g, 0, 'raise', 100);
+  no(g, 1, { type: 'raise', n: 20 }); assert.equal(G.view(g, 1).room, 0); ok(g, 1, 'call'); assert.equal(g.phase, 'draw');
+}
 { // 其他人都蓋牌：贏家不亮底牌
   const g = deal(['8c As Ac 9d 9h', '8d Ks Kd Kh 10c']); ok(g, 0, 'raise', 200); ok(g, 1, 'fold');
   assert.equal(g.phase, 'show'); assert.deepEqual(g.result.net, [20, -20]); assert.equal(G.view(g, 1).cards[0][0], null);
