@@ -78,7 +78,7 @@
     if (e.t === 'judge') return e.cards.map(card).join('');
     if (e.t === 'out') return img(e.role);
     if (e.t === 'saved') return img('sneak');
-    if (e.t === 'hurt') return `${e.card ? img(e.card) : ''}<b class="st-n">−${e.n} 紅包</b>`;
+    if (e.t === 'hurt') return e.card ? img(e.card) : `<b class="st-n">−${e.n} 紅包</b>`;
     if (e.t === 'heal') return '<b class="st-n">+1 紅包</b>';
     if (e.card) return card(e.card);
     if (e.t === 'steal') return img('back');

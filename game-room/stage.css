@@ -26,4 +26,3 @@
 .stages .foe.turn:not(.now-on){border-color:#fff}.stages .foe.turn:not(.now-on) .st{color:#fff;font-weight:700}
 @media(max-height:720px){.stage .kc{width:112px;font-size:15px}.stage .kc .long{font-size:14px}.stage .st-art>img{width:104px;height:104px}.stage .b-card{width:100px;height:132px}.stage .b-card span{font-size:20px}.stage p{font-size:16px;padding:4px 12px}.now{margin-bottom:3px;padding:1px 10px;font-size:15px}.stages .log1{min-height:24px;padding:0 12px;font-size:12px}}
 @media(max-height:600px){.stages .log1{min-height:15px;line-height:15px;padding-block:0;font-size:11px}.now{margin-bottom:0;padding-block:0;line-height:1.35;font-size:14px}}
-.t-hurt .st-art{flex-direction:column}
