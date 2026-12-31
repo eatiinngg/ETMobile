@@ -1,37 +1,37 @@
 // 胡鬧咖啡廳的規則。訂單、原料、杯子都是公開的，只有牌庫的順序看不到。
-// BOARD（格子位置）和 DRINKS（配方、張數）是自己排的，原作只有圖片查不到；要換成實體版的只改這兩個。
+// BOARD 照英文規則書的圖。DRINKS 標「擬」的配方和所有張數是自己排的，規則書沒有完整清單；要換成實體版的只改這裡。
 (function (root) {
   const ITEMS = { bean: '咖啡豆', milk: '牛奶', steam: '蒸氣', ice: '冰塊', tea: '茶葉', choco: '巧克力', caramel: '焦糖', water: '水' };
   // 4×4，由左到右、由上到下。前四種各 3 格，後四種（稀有原料）各 1 格。
   const BOARD = [
-    'bean', 'steam', 'tea', 'ice',
-    'choco', 'milk', 'bean', 'milk',
-    'steam', 'ice', 'steam', 'water',
-    'ice', 'caramel', 'milk', 'bean'
+    'ice', 'caramel', 'steam', 'bean',
+    'bean', 'milk', 'ice', 'water',
+    'tea', 'steam', 'milk', 'bean',
+    'milk', 'ice', 'choco', 'steam'
   ];
   const RARE = ['tea', 'choco', 'caramel', 'water'], CORNERS = [0, 3, 12, 15];
   // n：張數，共 80 張。sp：特殊訂單，完成拿 1 個加速標記。
   const DRINKS = {
-    ristretto: { name: '濃縮咖啡', n: 5, need: ['bean', 'steam'] },
-    double: { name: '雙份濃縮', n: 4, need: ['bean', 'bean'] },
-    hotmilk: { name: '熱牛奶', n: 5, need: ['milk', 'steam'] },
-    icemilk: { name: '冰牛奶', n: 5, need: ['milk', 'ice'] },
-    icetea: { name: '冰紅茶', n: 3, need: ['tea', 'ice'] },
-    latte: { name: '拿鐵', n: 7, need: ['bean', 'milk', 'steam'] },
-    icelatte: { name: '冰拿鐵', n: 7, need: ['bean', 'milk', 'ice'] },
-    americano: { name: '美式咖啡', n: 4, need: ['bean', 'water', 'steam'] },
-    iceamericano: { name: '冰美式', n: 4, need: ['bean', 'water', 'ice'] },
-    milktea: { name: '熱奶茶', n: 4, need: ['tea', 'milk', 'steam'] },
-    icemilktea: { name: '冰奶茶', n: 4, need: ['tea', 'milk', 'ice'] },
-    cocoa: { name: '熱可可', n: 4, need: ['choco', 'milk', 'steam'] },
-    icecocoa: { name: '冰可可', n: 4, need: ['choco', 'milk', 'ice'] },
-    mocha: { name: '摩卡', n: 3, sp: 1, need: ['bean', 'choco', 'milk', 'steam'] },
-    icemocha: { name: '冰摩卡', n: 3, sp: 1, need: ['bean', 'choco', 'milk', 'ice'] },
-    macchiato: { name: '焦糖瑪奇朵', n: 3, sp: 1, need: ['bean', 'caramel', 'milk', 'steam'] },
-    icemacchiato: { name: '冰瑪奇朵', n: 3, sp: 1, need: ['bean', 'caramel', 'milk', 'ice'] },
-    yuanyang: { name: '鴛鴦奶茶', n: 3, sp: 1, need: ['bean', 'tea', 'milk', 'steam'] },
-    icecaramel: { name: '焦糖冰奶茶', n: 3, sp: 1, need: ['caramel', 'tea', 'milk', 'ice'] },
-    chococaramel: { name: '焦糖可可', n: 2, sp: 1, need: ['caramel', 'choco', 'milk', 'steam'] }
+    ristretto: { name: '短萃濃縮', n: 2, need: ['bean', 'steam'] },
+    espresso: { name: '濃縮咖啡', n: 2, need: ['bean', 'steam'] },
+    doppio: { name: '雙份濃縮', n: 4, need: ['bean', 'bean', 'steam'] },
+    americano: { name: '美式咖啡', n: 5, need: ['bean', 'water', 'steam'] },
+    coldbrew: { name: '冷萃咖啡', n: 5, need: ['bean', 'water', 'ice'] },
+    latte: { name: '拿鐵', n: 5, need: ['bean', 'milk', 'steam'] },
+    einspanner: { name: '維也納咖啡', n: 4, need: ['bean', 'milk', 'steam'] },
+    macchiato: { name: '拿鐵瑪奇朵', n: 4, need: ['bean', 'milk', 'steam'] },
+    icelatte: { name: '冰拿鐵', n: 6, need: ['bean', 'milk', 'ice'] }, // 擬
+    milktea: { name: '熱奶茶', n: 5, need: ['tea', 'milk', 'steam'] },
+    icemilktea: { name: '冰奶茶', n: 5, need: ['tea', 'milk', 'ice'] }, // 擬
+    cocoa: { name: '熱可可', n: 5, need: ['choco', 'milk', 'steam'] }, // 擬
+    icecocoa: { name: '冰可可', n: 5, need: ['choco', 'milk', 'ice'] },
+    icegreen: { name: '冰綠茶', n: 3, sp: 1, need: ['tea', 'water', 'ice'] },
+    iceblack: { name: '冰紅茶', n: 3, sp: 1, need: ['tea', 'water', 'ice'] },
+    mocha: { name: '摩卡', n: 3, sp: 1, need: ['bean', 'choco', 'milk', 'steam'] }, // 擬
+    icemocha: { name: '冰摩卡', n: 4, sp: 1, need: ['bean', 'choco', 'milk', 'ice'] },
+    caramellatte: { name: '焦糖拿鐵', n: 4, sp: 1, need: ['bean', 'caramel', 'milk', 'steam'] },
+    icecaramel: { name: '冰焦糖拿鐵', n: 3, sp: 1, need: ['bean', 'caramel', 'milk', 'ice'] }, // 擬
+    chococaramel: { name: '焦糖可可', n: 3, sp: 1, need: ['caramel', 'choco', 'milk', 'steam'] } // 擬
   };
   const UPS = {
     pair: { name: '擠一擠', text: '走進有其他米寶的格子，原料拿 2 份' },
