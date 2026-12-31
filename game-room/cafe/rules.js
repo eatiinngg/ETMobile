@@ -40,7 +40,7 @@
     rare: { name: '稀有加倍', text: '焦糖、巧克力、水、茶葉都拿 2 份' }
   };
   // 開局訂單：FIRST 是起始玩家、OTHERS 是其他人，依序放進 1 號格、2 號格的張數。
-  const FIRST = [2, 1], OTHERS = [1, 2];
+  const FIRST = [2, 1], OTHERS = [1, 1];
   const CUPS = 3, CUP_MAX = 4, STEPS = 3, LAST = 4, BAD_END = 5, UP_COST = 3, STEP_MS = 330;
 
   const kind = c => c.split('-')[0], drink = c => DRINKS[kind(c)];

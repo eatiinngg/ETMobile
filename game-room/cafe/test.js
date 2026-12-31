@@ -14,7 +14,7 @@ for (const d of Object.values(C.DRINKS)) { assert(d.need.every(x => C.ITEMS[x]))
 // 開局
 {
   const g = C.deal(4, random), s = g.start, at = i => [1, 2].map(k => g.orders[i].filter(o => o.at === k).length);
-  assert.deepEqual(at(s), [2, 1]); assert.deepEqual(at((s + 1) % 4), [1, 2]); assert.equal(g.deck.length, 68);
+  assert.deepEqual(at(s), [2, 1]); assert.deepEqual(at((s + 1) % 4), [1, 1]); assert.equal(g.deck.length, 71);
   no(g, (s + 1) % 4, { type: 'place', cell: 0 }); no(g, s, { type: 'move', me: 0, path: [1] }); for (const c of [-1, 16, 1.5, '0', null]) no(g, s, { type: 'place', cell: c });
   ok(g, s, { type: 'place', cell: 0 }); assert.deepEqual(g.cups[s][0], [C.BOARD[0]]); assert.equal(g.turn, (s + 1) % 4); no(g, g.turn, { type: 'place', cell: 0 });
   for (const c of [1, 2, 3]) ok(g, g.turn, { type: 'place', cell: c });
