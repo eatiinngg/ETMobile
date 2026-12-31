@@ -1,4 +1,4 @@
-/* 出牌演出、輪到誰、一行紀錄：紅包保衛戰和 BANG! 共用 */
+/* 出牌演出、輪到誰、一行紀錄：紅包保衛戰、BANG! 和胡鬧咖啡廳共用 */
 .stage.stage{position:fixed;z-index:4;pointer-events:none;left:0;right:0;margin:auto;width:min(94vw,440px);background:none;color:#fff;display:grid;gap:6px;justify-items:center;padding:0}
 .stage p{max-width:100%;padding:6px 16px;border-radius:12px;background:#1c0b0bf0;border:2px solid var(--gold);font-size:18px;font-weight:700;line-height:1.4;text-align:center}
 .stage:is(.t-hurt,.t-out,.t-penalty,.t-lose) p{border-color:#ff5a4d}.stage:is(.t-block,.t-saved,.t-heal) p{border-color:#7fe08a}
