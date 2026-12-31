@@ -87,6 +87,7 @@ details li{margin-bottom:5px}
 <link rel="stylesheet" href="quest/style.css">
 <link rel="stylesheet" href="envelope/style.css">
 <link rel="stylesheet" href="bang/style.css">
+<link rel="stylesheet" href="stage.css">
 </head>
 <body>
 <main id="home" hidden>
@@ -117,6 +118,7 @@ globalThis.Store = {
 <script src="kittens/rules.js"></script>
 <script src="kittens/ui.js"></script>
 <script src="dice.js"></script>
+<script src="stage.js"></script>
 <script src="quest/story.js"></script>
 <script src="quest/rules.js"></script>
 <script src="quest/ui.js"></script>
@@ -172,7 +174,7 @@ globalThis.Store = {
     view = v;
     const key = v.phase + v.step, fresh = key !== turnKey, ui = v.game && playable(v);
     if (fresh) {
-      if (ui && v.phase === 'play' && v.g.turn === v.seat) navigator.userActivation?.hasBeenActive && navigator.vibrate?.(60);
+      if (ui && !ui.quiet && v.phase === 'play' && v.g.turn === v.seat) navigator.userActivation?.hasBeenActive && navigator.vibrate?.(60);
       turnKey = key; note = '';
     }
     if (ui) ui.update(v, fresh, context);

@@ -35,7 +35,7 @@
   const ordered = g => [...g.hand].sort((a, b) => TYPES.indexOf(kind(a)) - TYPES.indexOf(kind(b)) || rank(a) - rank(b));
 
   // picked：選到的手牌位置（排序後）。mode：要棄牌（drop）或選拿哪張（from）。
-  let picked = [], mode = null, target = null, peek = false, about = null, peekTimer, step = null, stepAt = 0, handKey = '', phase = '', left = 0;
+  let picked = [], mode = null, target = null, peek = false, logOpen = false, about = null, peekTimer, step = null, stepAt = 0, handKey = '', phase = '', left = 0;
   const reset = () => { picked = []; mode = null; target = null; about = null; };
   const extra = g => Math.max(0, g.hand.length - g.hp[g.seat]);
   const myTurn = g => g.phase === 'turn' && g.turn === g.seat;
@@ -72,10 +72,32 @@
       steal: () => `${a}從${b}那裡拿走${c}`, lose: () => `${a}被棄掉${c}`, drop: () => `${a}棄掉 ${e.n} 張牌`
     }[e.t]();
   }
+  // 演出時的大圖。
+  const art = e => {
+    const card = c => `<div class="kc${look(c)}">${face(c)}</div>`;
+    if (e.t === 'judge') return e.cards.map(card).join('');
+    if (e.t === 'out') return img(e.role);
+    if (e.t === 'saved') return img('sneak');
+    if (e.t === 'hurt') return `${e.card ? img(e.card) : ''}<b class="st-n">−${e.n} 紅包</b>`;
+    if (e.t === 'heal') return '<b class="st-n">+1 紅包</b>';
+    if (e.card) return card(e.card);
+    if (e.t === 'steal') return img('back');
+    return `<b class="st-n">${e.t === 'penalty' ? '手牌全丟' : `+${e.n || 3} 張牌`}</b>`;
+  };
   const namer = (v, esc) => i => (i === v.g.seat ? '你' : ` ${esc(v.players[i].name)} `);
 
   // 其他人照座位順時針圍一圈：左下、左上、右上、右下。數字是 [列, 欄]。
   const RING = { 3: [[2, 1], [1, 2], [2, 3]], 4: [[2, 1], [1, 1], [1, 3], [2, 3]], 5: [[2, 1], [1, 1], [1, 2], [1, 3], [2, 3]], 6: [[3, 1], [2, 1], [1, 1], [1, 3], [2, 3], [3, 3]] };
+  // 現在輪到誰，寫成一句話。
+  const turnLine = (v, who) => {
+    const g = v.g, me = g.seat;
+    if (g.ask) {
+      const list = g.phase === 'save' ? [g.ask.save] : g.phase === 'swap' ? [g.ask.left[0]] : g.ask.left, does = g.phase === 'swap' ? '挑禮物' : '回應';
+      return list.includes(me) ? `輪到你${does}` : `等${list.map(i => who(i).trim()).join('、')}${does}`;
+    }
+    return g.turn === me ? '輪到你出牌' : `輪到${who(g.turn)}出牌`;
+  };
+
   function foe(v, i, spot, list, esc) {
     const p = v.players[i], g = v.g, out = !g.alive[i], can = list?.includes(i);
     const acting = !out && (g.phase === 'react' ? g.ask.left.includes(i) : g.phase === 'swap' ? g.ask.left[0] === i : g.phase === 'save' ? g.ask.save === i : g.turn === i);
@@ -84,7 +106,7 @@
     // 有角色時：沒公開身份只寫角色，金主兩個都寫，出局的只寫身份。
     const c = g.chars[i], tag = role ? (c && !out ? `${ROLES[role].name}・${CHARS[c].name}` : icon(role) + ROLES[role].name) : c ? CHARS[c].name : '身份未公開';
     const inner = `<strong>${esc(p.name)}</strong><div class="who${role ? ' known' : c ? ' chr' : ''}">${tag}</div><div class="chp">${c ? icon('c-' + c) : ''}${money(g.hp[i], g.max[i])}</div><div class="st">${out ? '已出局' : g.counts[i] + ' 張牌'}${st && !out ? '・' + st : ''}</div>${gear}`;
-    const cls = `foe${acting ? ' turn' : ''}${out ? ' out' : ''}${can ? ' can' : list ? ' cannot' : ''}`, at = `style="grid-area:${spot.join('/')}"`;
+    const cls = `foe${acting ? ' turn' : ''}${!out && g.turn === i ? ' now-on' : ''}${out ? ' out' : ''}${can ? ' can' : list ? ' cannot' : ''}`, at = `data-seat="${i}" style="grid-area:${spot.join('/')}"`;
     return can ? `<button class="${cls}" ${at} data-do="target" data-c="${i}">${inner}</button>` : c ? `<button class="${cls}" ${at} data-do="about" data-c="${i}" aria-pressed="${about === i}">${inner}</button>` : `<div class="${cls}" ${at}>${inner}</div>`;
   }
 
@@ -108,10 +130,10 @@
   function mine(v, esc) {
     const g = v.g, who = namer(v, esc), free = !v.busy, cards = ordered(g), c = chosen(g);
     const hand = `<div class="eh">${cards.map((t, i) => `<button class="kc${look(t)}${picked.includes(i) ? ' on' : ''}${myTurn(g) && mode !== 'drop' && E.playable(g, t) ? ' dim' : ''}" data-do="card" data-c="${i}" aria-pressed="${picked.includes(i)}">${face(t)}</button>`).join('') || '<p class="say">沒有手牌</p>'}</div>`;
-    const wait = !g.ask ? `${who(g.turn).trim()}的回合` : `等${(g.phase === 'save' ? [g.ask.save] : g.phase === 'swap' ? [g.ask.left[0]] : g.ask.left).map(who).join('、').replace(/\s+/g, ' ')}${g.phase === 'swap' ? '挑禮物' : '回應'}`;
+    const wait = turnLine(v, who);
     const why = c && E.playable(g, c), aim = c && CARDS[E.kindOf(g, c)].target;
     const acts = `<div class="acts">${healing(g) ? btn('heal', '棄牌補 1', free) : ''}${btn('play', aim && !why ? '選一個人' : c && CARDS[kind(c)].gear ? '裝備' : '出牌', free && c && !why && !aim, 'go')}${btn('end', '結束回合', free, c ? '' : 'go')}</div>`;
-    if (!g.alive[g.seat]) return { tip: `你出局了。${wait}`, html: '' };
+    if (!g.alive[g.seat]) return { tip: '你出局了，可以繼續看', html: '' };
     if (about != null && !c) {
       const k = CHARS[g.chars[about]];
       return { tip: `${about === g.seat ? '你' : esc(v.players[about].name)}是${k.name}（${k.trait}）：${k.skill}`, html: hand + (myTurn(g) ? acts : '') };
@@ -124,7 +146,7 @@
       const loan = g.chars[g.seat] === 'loan';
       return { tip: loan ? '第 1 張牌要從哪裡抽？點上面的人就抽他的手牌' : `第 1 張牌要從哪裡拿？棄牌堆最上面是【${CARDS[kind(g.last)].name}】`, html: hand + `<div class="acts">${loan ? '' : btn('take', `撿${CARDS[kind(g.last)].name}`, free, 'go')}${btn('deck', '從牌堆抽', free, 'go')}</div>` };
     }
-    if (!myTurn(g)) return { tip: c ? info(g, c) : wait, html: hand };
+    if (!myTurn(g)) return { tip: c ? info(g, c) : '點一張手牌可以先看說明', html: hand };
     if (mode === 'drop') {
       const n = extra(g);
       return { tip: `手牌不能比紅包多，選 ${n} 張棄掉（已選 ${picked.length}）`, html: hand + `<div class="acts">${btn('cancel', '取消')}${btn('drop', '棄牌並結束', free && picked.length === n, 'go')}</div>` };
@@ -150,7 +172,7 @@
   const setup = n => Object.entries(SETUP[n]).filter(x => x[1]).map(([r, k]) => `${ROLES[r].name} ${k}`).join('、');
 
   E.ui = {
-    again: true, hint: '你的手機負責發牌，玩的時候請讓畫面開著。人不夠可以加電腦。',
+    again: true, quiet: true, hint: '你的手機負責發牌，玩的時候請讓畫面開著。人不夠可以加電腦。',
     lobby(v) {
       const o = v.opts, n = v.players.length;
       if (!o) return '';
@@ -164,13 +186,14 @@
     },
     update(v, fresh, context) {
       preload();
-      if (v.phase !== 'play') { reset(); step = null; peek = false; return; }
+      const { esc } = context(), over = v.phase === 'over';
+      Stage.update(v.phase === 'play' || over ? v : {}, { cls: 'env', art, say: e => sentence(e, namer(v, esc)).trim(), busy: !over && !!v.g && asked(v.g) });
+      if (v.phase !== 'play') { reset(); step = null; peek = false; logOpen = false; return; }
       const g = v.g, key = g.hand.join() + g.phase + g.turn;
       if (key !== handKey) { handKey = key; reset(); }
       if (target != null && (!aims(g)?.includes(target))) { mode = null; target = null; }
       if (v.step === step) return;
       phase = g.phase; step = v.step; stepAt = Date.now();
-      if ((asked(g) || picking(g)) && navigator.userActivation?.hasBeenActive) navigator.vibrate?.([60, 60, 60]);
     },
     // 倒數條用動畫跑，畫面換新時接著原本的進度；手牌也留在原本捲到的位置。
     drawn(el) {
@@ -182,13 +205,13 @@
       const { esc, status, leave } = ctx, g = v.g, n = v.players.length, pick = g.phase === 'pick', m = pick ? null : mine(v, esc), who = namer(v, esc), list = aims(g), role = g.roles[g.seat];
       const open = peek || role === 'lord' || !g.alive[g.seat], on = myTurn(g) || asked(g) || picking(g) || drawing(g) || !!g.look, char = g.chars[g.seat];
       const foes = pick ? '' : Array.from({ length: n - 1 }, (_, k) => foe(v, (g.seat + 1 + k) % n, RING[n - 1][k], list, esc)).join('');
-      return `<div id="table" class="env"><div class="bag"></div>
+      return `<div id="table" class="env stages"><div class="bag"></div>
       <div class="bar"><span>第 ${v.round} 局，你 ${v.players[g.seat].score} 分</span>${leave}</div>
       <button class="role" data-do="peek" aria-expanded="${open}">${open ? icon(role) : '<b>?</b>'}<span>${open ? `你是${ROLES[role].name}<small>${GOAL[role]}</small>` : '你的身份<small>點一下翻開，別讓旁邊的人看到</small>'}</span></button>${pick ? choose(v, esc) + (status ? `<div class="tip">${status}</div>` : '') + '</div>' : `
       <div class="ring r${n - 1}">${foes}<div class="hub"><div class="pile">${img('back')}<span>牌堆<br>${g.deck} 張</span></div>${g.last ? `<div class="kc sm${look(g.last)}">${face(g.last)}</div>` : '<div class="kc sm none"></div>'}</div></div>
-      <ul class="klog" aria-label="戰況">${g.log.slice(-3).map(e => `<li>${sentence(e, who).trim()}</li>`).join('')}</ul>
+      ${Stage.logs(g.log.map(e => sentence(e, who).trim()), logOpen)}${Stage.now(turnLine(v, who), on, 'st-floor')}
       <section class="me${on ? ' turn' : ''}" aria-label="你的手牌">
-        <div class="own">${char ? `<button class="mychr" data-do="about" data-c="${g.seat}">${icon('c-' + char)}${CHARS[char].name}</button>` : ''}${money(g.hp[g.seat], g.max[g.seat])}${front(g.gear[g.seat], true)}</div>
+        <div class="own" data-seat="${g.seat}">${char ? `<button class="mychr" data-do="about" data-c="${g.seat}">${icon('c-' + char)}${CHARS[char].name}</button>` : ''}${money(g.hp[g.seat], g.max[g.seat])}${front(g.gear[g.seat], true)}</div>
         <div class="tip" role="status">${status || m.tip}</div>${m.html}</section>${sheet(v, esc)}</div>`}`;
     },
     over(v, esc) {
@@ -200,6 +223,7 @@
     actions: {
       seats(ctx, b) { ctx.set({ seats: +b.dataset.c }); },
       timer(ctx) { ctx.set({ timer: !ctx.view.opts.timer }); },
+      log(ctx) { logOpen = !logOpen; ctx.draw(); },
       peek(ctx) {
         clearTimeout(peekTimer); peek = !peek; ctx.draw();
         if (peek) peekTimer = setTimeout(() => { peek = false; ctx.draw(); }, 4000);

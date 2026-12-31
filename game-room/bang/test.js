@@ -158,6 +158,7 @@ for (let n = 4; n <= 7; n++) {
       assert.equal(sorted([...g.hands.flat(), ...g.gear.flat(), ...g.draw, ...g.discard, ...(g.look || []), ...(g.phase === 'store' ? g.ask.cards : [])]), full);
       assert(seats.length && seats.every(s => g.alive[s])); assert(!('hands' in v) && !('draw' in v));
       v.roles.forEach((r, k) => assert.equal(!!r, k === seat || g.roles[k] === 'sheriff' || !g.alive[k]));
+      assert(v.logged >= v.log.length && g.mark <= g.logged);
       v.log.forEach((e, k) => { const { see } = g.log[g.log.length - v.log.length + k]; if (see && !see.includes(seat)) assert(!('card' in e)); });
       g.hp.forEach((h, k) => { assert(g.alive[k] ? h > 0 || g.phase === 'save' : h === 0); assert(h <= g.max[k]); });
       g.gear.forEach(a => { const k = a.map(B.kind); assert.equal(new Set(k).size, k.length); assert(k.filter(x => B.CARDS[x].range).length <= 1); });

@@ -165,6 +165,7 @@ for (let n = 4; n <= 7; n++) {
       assert.equal(g.hands.flat().length + g.gear.flat().length + g.draw.length + g.discard.length + (g.look?.length || 0) + (g.ask?.cards?.length || 0), size);
       assert(!('hands' in v) && !('draw' in v));
       v.roles.forEach((r, k) => assert.equal(!!r, k === seat || g.roles[k] === 'lord' || !g.alive[k]));
+      assert(v.logged >= v.log.length && g.mark <= g.logged);
       v.log.forEach((e, k) => { const see = g.log[g.log.length - v.log.length + k].see; if (see && !see.includes(seat)) assert(!('card' in e)); });
       g.hp.forEach((h, k) => assert(g.alive[k] ? h > 0 || g.ask?.save === k : h === 0) || assert(h <= g.max[k]));
       if (E.window(g) && !random(8)) { E.expire(g, random); continue; }
