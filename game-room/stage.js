@@ -1,13 +1,14 @@
-// 出牌演出：把牌局紀錄（g.log）裡新發生的事一件一件放大演出來，紅包保衛戰和 BANG! 共用。
+// 出牌演出：把牌局紀錄（g.log）裡新發生的事一件一件放大演出來，紅包保衛戰、BANG! 和胡鬧咖啡廳共用。
 // 牌局要有 logged（紀錄總數）、mark（這個動作之前的紀錄數）、turns（第幾個回合）。
 // 演出不擋操作，點一下畫面就跳過目前這一段。
 (function (root) {
-  const MS = { play: 1500, gear: 1200, judge: 1500, out: 2000, steal: 1300, lose: 1300, hurt: 1100, block: 1000, saved: 1100, mine: 1300, choose: 900, drop: 0, late: 0 };
+  const MS = { play: 1500, gear: 1200, judge: 1500, out: 2000, steal: 1300, lose: 1300, hurt: 1100, block: 1000, saved: 1100, mine: 1300, choose: 900, drop: 0, late: 0,
+    serve: 1300, up: 1300, orders: 1100, bad: 1500, closed: 1600, place: 0, walk: 0, extra: 0 };
   const ms = e => MS[e.t] ?? 1000;
-  // 電腦下一步要等這個動作演完，大家才跟得上。回傳正常等待時間的倍數。
+  // 電腦下一步要等這個動作演完，大家才跟得上。e.wait 是遊戲自己在桌面上演的時間。回傳正常等待時間的倍數。
   const pace = g => {
     const n = Math.min(g.log.length, (g.logged || 0) - (g.mark || 0));
-    return Math.max(1, (n > 0 ? g.log.slice(-n) : []).reduce((t, e) => t + ms(e), 0) / 1100 + 0.2);
+    return Math.max(1, (n > 0 ? g.log.slice(-n) : []).reduce((t, e) => t + ms(e) + (e.wait || 0), 0) / 1100 + 0.2);
   };
 
   let queue = [], node = null, veil = null, marks = [], timer = 0, round = null, seen = 0, turns = 0, o = null;
@@ -33,7 +34,7 @@
     const time = ms(e) * (queue.length > 3 ? 0.5 : 1), floor = document.querySelector('#app .st-floor')?.getBoundingClientRect().top;
     node = document.createElement('div');
     node.className = `stage ${o.cls} t-${e.t}`; node.setAttribute('aria-hidden', 'true');
-    node.innerHTML = `<div class="st-art">${e.t === 'mine' ? '<b class="st-n">輪到你了</b>' : o.art(e)}</div><p>${e.t === 'mine' ? '現在換你出牌' : o.say(e)}</p>`;
+    node.innerHTML = `<div class="st-art">${e.t === 'mine' ? '<b class="st-n">輪到你了</b>' : o.art(e)}</div><p>${e.t === 'mine' ? o.mine || '現在換你出牌' : o.say(e)}</p>`;
     document.body.append(node);
     // 說明的底邊貼著手牌區，盡量不擋到其他玩家。
     node.style.top = (floor ? Math.max(8, floor - 6 - node.offsetHeight) : (innerHeight - node.offsetHeight) / 2) + 'px';
@@ -49,7 +50,7 @@
     }
     timer = setTimeout(run, time);
   }
-  // 每次收到新畫面時呼叫。opts：cls 樣式範圍、art(e) 大圖、say(e) 說明、busy 正要自己回應（有自己的選單，不用演）。
+  // 每次收到新畫面時呼叫。opts：cls 樣式範圍、art(e) 大圖、say(e) 說明、busy 正要自己回應（有自己的選單，不用演）、mine 輪到自己時的說明。
   function update(v, opts) {
     const g = v.g, key = v.code + v.round;
     if (!g || !g.log) { clear(); round = null; return; }
@@ -77,7 +78,7 @@
 
   // 輪到誰的橫條，和一行紀錄（點開看之前的）。
   const now = (text, mine, cls = '') => `<div class="now ${cls}${mine ? ' mine' : ''}" role="status">${text}</div>`;
-  const logs = (list, open) => `<button class="log1" data-do="log" aria-expanded="${open}">${list.at(-1) || '還沒有人出牌'}</button>${open ? `<div class="logs"><ul aria-label="戰況">${list.map(s => `<li>${s}</li>`).join('')}</ul><button data-do="log">關閉</button></div>` : ''}`;
+  const logs = (list, open, none = '還沒有人出牌') => `<button class="log1" data-do="log" aria-expanded="${open}">${list.at(-1) || none}</button>${open ? `<div class="logs"><ul aria-label="戰況">${list.map(s => `<li>${s}</li>`).join('')}</ul><button data-do="log">關閉</button></div>` : ''}`;
 
   root.Stage = { update, clear, pace, now, logs };
 })(globalThis);
