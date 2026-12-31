@@ -15,6 +15,7 @@
 - `index.html`：首頁、房間、結算
 - `net.js`：連線。兩個公開 MQTT 中繼站（EMQX、HiveMQ）同時使用，內容以 ECDH + AES-GCM 加密
 - `room.js`：房間。開房的手機是裁判，保管整副牌
+- `stage.js`、`stage.css`：出牌演出、輪到誰的標示和一行紀錄，紅包保衛戰和 BANG! 共用。每種事件演多久在 `stage.js` 開頭的 `MS`；規則檔設 `paced: true` 時，電腦會等演完才出下一步
 - 規則測試：`node game-room/big-two/test.js`、`node game-room/kittens/test.js`、`node game-room/quest/test.js`、`node game-room/envelope/test.js`、`node game-room/bang/test.js`、`node game-room/dice-test.js`
 - `dice.js`：3D 骰子，任何遊戲都能用。`Dice.create(canvas).roll([{ sides, value, color, ink }])`，點數由呼叫的人決定，停下後不再重畫
 - `cards.js`、`cards.css`：撲克牌共用的洗牌、牌面、進場動畫和倒數條
@@ -38,7 +39,7 @@
 | `window(g)` `expire(g, random)` | 選用。需要限時等待時回傳毫秒數；時間到時結算 |
 | `load(存檔, 人數, random, 玩家)` | 選用。從存檔接回牌局，讀不出來回傳 `null`。畫面用 `context.start(存檔)` 呼叫 |
 | `options(設定, 目前人數)` | 選用。房間設定，回傳整理過的合法設定，會放進 `v.opts` 和 `deal`。有 `seats` 時要剛好這麼多人才能開始。畫面用 `context.set({...})` 修改 |
-| `ui` | 畫面：`update` `table` `actions` `rules`，`start`（開始按鈕的字）、`hint`（房主提示）、`lobby`（房間裡的補充內容）、`over`（自訂結算）、`again`（自訂結算也要有「再來一局」）、`detail`（結算補充）和 `drawn`（畫面換新後）選用，參考 `big-two/ui.js`。沒有 `ui` 的遊戲在房間裡顯示「製作中」 |
+| `ui` | 畫面：`update` `table` `actions` `rules`，`start`（開始按鈕的字）、`hint`（房主提示）、`lobby`（房間裡的補充內容）、`over`（自訂結算）、`again`（自訂結算也要有「再來一局」）、`detail`（結算補充）和 `drawn`（畫面換新後）選用，參考 `big-two/ui.js`。`quiet: true` 代表輪到自己時不震動。沒有 `ui` 的遊戲在房間裡顯示「製作中」 |
 
 ## 限制
 

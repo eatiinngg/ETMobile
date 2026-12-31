@@ -1,0 +1,28 @@
+/* 出牌演出、輪到誰、一行紀錄：紅包保衛戰和 BANG! 共用 */
+.stage.stage{position:fixed;z-index:4;pointer-events:none;left:0;right:0;margin:auto;width:min(94vw,440px);background:none;color:#fff;display:grid;gap:6px;justify-items:center;padding:0}
+.stage p{max-width:100%;padding:6px 16px;border-radius:12px;background:#1c0b0bf0;border:2px solid var(--gold);font-size:18px;font-weight:700;line-height:1.4;text-align:center}
+.stage:is(.t-hurt,.t-out,.t-penalty,.t-lose) p{border-color:#ff5a4d}.stage:is(.t-block,.t-saved,.t-heal) p{border-color:#7fe08a}
+.st-art{display:flex;gap:8px;justify-content:center;align-items:center;filter:drop-shadow(0 6px 14px #000b)}
+.st-n{padding:4px 18px;border-radius:14px;background:#1c0b0bf0;font-size:38px;line-height:1.3;font-weight:900;color:var(--gold);white-space:nowrap}
+.t-hurt .st-n{color:#ff7a6b;font-size:46px}.t-mine .st-n{background:var(--gold);color:#2a1505;font-size:50px;padding:10px 26px}
+.stage .st-art>img{width:130px;height:130px;border-radius:14px;border:3px solid var(--gold)}
+.stage .kc{width:140px;font-size:18px;font-weight:700;line-height:1.3;text-align:center;border-radius:14px}.stage .kc img{aspect-ratio:1}.stage .kc .long{font-size:17px}.stage .kc span{display:block;padding:4px 0 6px}.stage .kc .pip{font-size:20px}
+.stage .b-card{width:126px;height:168px;border-width:5px}.stage .b-card span{font-size:25px}.stage .b-card small{font-size:16px}.stage .b-card .pip{font-size:24px}
+.stage p .pip{background:#fdf8f0;border-radius:4px;padding:0 4px;color:#1d1a14}.stage p .pip.red{color:#bb1f22}
+.st-veil{position:fixed;inset:0;z-index:3;background:#120808e6}
+.st-mark{position:fixed;z-index:4;pointer-events:none;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#fff}
+.st-mark.by{box-shadow:0 0 0 4px #ffd23f}.st-mark.to{box-shadow:0 0 0 4px #ff5a4d}.st-mark.hit{background:#d8232fc4;box-shadow:0 0 0 4px #ff5a4d}
+.now{flex:none;margin:0 12px 6px;padding:4px 12px;border-radius:10px;background:#0000003d;text-align:center;font-size:17px;font-weight:700;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now.mine{background:var(--gold);color:#2a1505}
+.stages .log1{flex:none;display:block;width:100%;min-height:28px;padding:2px 14px;background:none;color:var(--soft);font-size:13px;font-weight:500;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0}
+.stages .log1 .pip,.logs .pip{background:#fdf8f0;border-radius:3px;padding:0 3px}
+.logs{position:fixed;inset:0;z-index:6;background:#000c;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+.logs ul{list-style:none;margin:0;padding:0;overflow-y:auto;font-size:15px;line-height:1.7}
+.logs button{flex:none}
+/* 輪到出牌的人整塊變金色；要回應的人白框 */
+.stages .foe.now-on{background:var(--gold);color:#2a1505;border-color:#fff3c4;box-shadow:0 0 14px #ffd23f99}
+.stages .foe.now-on :is(.st,.who,.chr){color:inherit}.stages .foe.now-on .who.known{background:#3a1512;color:var(--gold)}
+.stages .foe.now-on strong::before{content:"▶ "}
+.stages .foe.turn:not(.now-on){border-color:#fff}.stages .foe.turn:not(.now-on) .st{color:#fff;font-weight:700}
+@media(max-height:720px){.stage .kc{width:112px;font-size:15px}.stage .kc .long{font-size:14px}.stage .st-art>img{width:104px;height:104px}.stage .b-card{width:100px;height:132px}.stage .b-card span{font-size:20px}.stage p{font-size:16px;padding:4px 12px}.now{margin-bottom:3px;padding:1px 10px;font-size:15px}.stages .log1{min-height:24px;padding:0 12px;font-size:12px}}
+@media(max-height:600px){.stages .log1{min-height:15px;line-height:15px;padding-block:0;font-size:11px}.now{margin-bottom:0;padding-block:0;line-height:1.35;font-size:14px}}

@@ -29,7 +29,6 @@
 .deck{list-style:none;padding:0!important;display:grid;gap:8px}.deck li{display:flex;gap:10px;align-items:center;margin:0!important;color:#fff}.deck img{width:56px;height:56px;border-radius:9px;flex:none}.deck small{display:block;color:var(--soft);line-height:1.35}
 .env .kc.sm{width:76px}
 .env .kc .long{font-size:11px;letter-spacing:-.02em}
-.env .klog{flex:none;padding:6px 12px;min-height:74px}
 .env .me{padding-top:8px}
 .env .tip{min-height:42px;font-size:14px;line-height:1.45;display:grid;place-items:center}
 .own{display:flex;align-items:center;justify-content:center;gap:12px;min-height:24px}
@@ -70,7 +69,7 @@
 .gear span img{box-shadow:0 0 0 2px #6cc4ff}.gear{gap:5px}.foe .gear.many{gap:2px}.ring .foe .gear.many img{width:17px;height:17px}
 @media(max-height:720px){
 .env .role{min-height:44px;margin-bottom:4px;padding:2px 10px}.env .role img,.env .role b{width:30px;height:30px;line-height:30px;font-size:18px}
-.env .klog{min-height:0;padding:3px 12px}.env .tip{min-height:38px;font-size:13px}
+.env .tip{min-height:38px;font-size:13px}
 .env .kc{width:74px}.env .kc img{aspect-ratio:1.25}.env .kc.none{height:74px}.env .kc span{padding:1px 0 2px}.env .kc .long{font-size:10px}.env .kc.sm{width:66px}.env .kc.sm .long{font-size:9px}.env .acts{margin-top:6px}.ring .foe{padding:2px}
 .env .me{padding-top:4px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.ring{gap:4px;overflow-y:auto}.env .acts button{min-height:44px}
 }

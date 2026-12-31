@@ -90,12 +90,13 @@
       look: null, ask: null,
       hits: [],             // 還沒結算的傷害 {seat, n, by}，by 是 null 代表沒有人要負責
       heat: max.map(() => 0), // 大家都看得到的表現：正數是跟警長作對，負數是幫警長。給電腦玩家判斷用
-      log: [], winner: null
+      log: [], winner: null,
+      logged: 0, mark: 0, turns: 0 // 紀錄總數、這個動作之前的紀錄數、第幾個回合，給畫面演出用
     };
     startTurn(g, random);
     return g;
   }
-  function log(g, event, see) { g.log.push(see ? { ...event, see } : event); if (g.log.length > 24) g.log.shift(); }
+  function log(g, event, see) { g.logged = (g.logged || 0) + 1; g.log.push(see ? { ...event, see } : event); if (g.log.length > 24) g.log.shift(); }
 
   function flip(g, random) {
     if (!g.draw.length) g.draw = mix(g.discard.splice(0), random);
@@ -120,7 +121,7 @@
   // 回合開始：先判定炸藥，再判定監獄，然後抽牌。
   function startTurn(g, random) {
     const seat = g.turn, gear = g.gear[seat], bomb = gear.find(c => kind(c) === 'dynamite');
-    Object.assign(g, { used: false, stage: 'start', phase: 'turn', ask: null });
+    Object.assign(g, { used: false, stage: 'start', phase: 'turn', ask: null }); g.turns = (g.turns || 0) + 1;
     if (bomb) {
       if (judge(g, seat, 'dynamite', random)) g.gear[next(g, seat)].push(take(gear, bomb));
       else { drop(g, gear, bomb); g.hits = [{ seat, n: 3, by: null, card: 'dynamite' }]; return settle(g, random); }
@@ -315,7 +316,7 @@
   // 倒數到了：沒回應就中彈；快出局又能救自己就自動救；其他選擇由電腦代選。
   function expire(g, random) {
     if (g.phase === 'react') {
-      log(g, { t: 'late' });
+      g.mark = g.logged || 0; log(g, { t: 'late' });
       if (g.ask.kind === 'duel') answer(g, g.ask.left[0], false, null, random); else for (const i of [...g.ask.left]) answer(g, i, false, null, random);
       return refill(g, random);
     }
@@ -329,7 +330,7 @@
   //   {type:'answer', play, first?}           回應攻擊；save 時 play 代表喝啤酒
   //   {type:'heal', cards:[2 張]}             席德的能力，隨時可用
   //   {type:'draw', from:'deck'|'discard'|座位} {type:'keep', back} {type:'choose', card}
-  function act(g, seat, m, random) { const why = apply(g, seat, m, random); if (!why) refill(g, random); return why; }
+  function act(g, seat, m, random) { const at = g.logged || 0, why = apply(g, seat, m, random); if (!why) { g.mark = at; refill(g, random); } return why; }
   function apply(g, seat, m, random) {
     if (g.phase === 'over') return '這局已經結束';
     if (!m || !g.alive[seat]) return '你已經出局了';
@@ -425,7 +426,7 @@
   function view(g, seat) {
     const done = g.phase === 'over', { ask } = g;
     return {
-      seat, phase: g.phase, step: g.step, timer: g.timer, turn: g.turn, used: g.used, winner: g.winner,
+      seat, phase: g.phase, step: g.step, timer: g.timer, turn: g.turn, turns: g.turns, logged: g.logged, used: g.used, winner: g.winner,
       hand: g.hands[seat] ? [...g.hands[seat]] : [], counts: g.hands.map(h => h.length), gear: g.gear.map(a => [...a]), chars: [...g.chars],
       hp: g.hp.map(h => Math.max(0, h)), short: ask?.save === seat ? 1 - g.hp[seat] : 0, max: [...g.max], alive: [...g.alive], heat: [...g.heat],
       deck: g.draw.length, last: g.discard.at(-1) || null, look: g.look && seat === g.turn ? [...g.look] : null,
@@ -507,6 +508,7 @@
   const api = {
     id: 'bang', name: 'BANG!', min: MIN, max: MAX, CARDS, KINDS, DECK, ROLES, CHARS, SETUP, TIMER_MS,
     kind, suit, rank, kindOf, wants, cover, distance, reach, targets, playable, useless, living, options, deal, act, view, waiting, bot, expire,
+    paced: true, // 電腦等出牌演完才出下一步，見 stage.js
     window: g => (!g.timer || g.phase === 'turn' || g.phase === 'over' ? 0 : TIMER_MS),
     over: g => g.phase === 'over', gain: g => g.roles.map(r => +(ROLES[r].side === g.winner))
   };

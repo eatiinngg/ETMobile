@@ -96,7 +96,8 @@
       look: null, ask: null,
       hits: [],             // 還沒結算的扣紅包 {seat, n, by}，by 是 null 代表沒有人要負責
       heat: max.map(() => 0), // 大家都看得到的表現：正數是跟金主作對，負數是幫金主。給電腦玩家判斷用
-      log: [], winner: null
+      log: [], winner: null,
+      logged: 0, mark: 0, turns: 0 // 紀錄總數、這個動作之前的紀錄數、第幾個回合，給畫面演出用
     };
     if (plain) startTurn(g, random);
     return g;
@@ -107,7 +108,7 @@
     if (g.chars.includes(null)) return;
     g.offer = null; g.step++; startTurn(g, random);
   }
-  function log(g, event, see) { g.log.push(see ? { ...event, see } : event); if (g.log.length > 24) g.log.shift(); }
+  function log(g, event, see) { g.logged = (g.logged || 0) + 1; g.log.push(see ? { ...event, see } : event); if (g.log.length > 24) g.log.shift(); }
 
   function flip(g, random) {
     if (!g.draw.length) g.draw = mix(g.discard.splice(0), random);
@@ -130,7 +131,7 @@
   // 回合開始：先判定大龍炮，再判定返鄉塞車，然後抽牌。
   function startTurn(g, random) {
     const seat = g.turn, gear = g.gear[seat], bomb = gear.find(c => kind(c) === 'cracker');
-    Object.assign(g, { used: false, healed: false, stage: 'start', phase: 'turn', ask: null });
+    Object.assign(g, { used: false, healed: false, stage: 'start', phase: 'turn', ask: null }); g.turns = (g.turns || 0) + 1;
     if (bomb) {
       if (judge(g, seat, 'cracker', random)) g.gear[next(g, seat)].push(take(gear, bomb));
       else { drop(g, gear, bomb); g.hits = [{ seat, n: 3, by: null, card: 'cracker' }]; return settle(g, random); }
@@ -319,7 +320,7 @@
   // 倒數到了：沒回應就扣 1 紅包，其他選擇由電腦代選（保命時會自動用「偷塞紅包」）。
   function expire(g, random) {
     if (g.phase === 'pick') { g.chars.forEach((c, i) => { if (!c) choose(g, i, g.offer[i][0], random); }); return; }
-    if (g.phase === 'react') { log(g, { t: 'late' }); for (const i of [...g.ask.left]) answer(g, i, false, random); return refill(g, random); }
+    if (g.phase === 'react') { g.mark = g.logged || 0; log(g, { t: 'late' }); for (const i of [...g.ask.left]) answer(g, i, false, random); return refill(g, random); }
     const seat = waiting(g)[0];
     if (seat != null) act(g, seat, bot(view(g, seat), random), random);
   }
@@ -331,7 +332,7 @@
   //   {type:'heal', cards:[1 張]}          阿嬤的能力
   //   {type:'end', discard:[...]}          手牌比紅包多時，discard 剛好是多出來的張數
   //   {type:'answer', play:true|false}     回應、保命時，打出對應的牌或不打
-  function act(g, seat, m, random) { const why = apply(g, seat, m, random); if (!why) refill(g, random); return why; }
+  function act(g, seat, m, random) { const at = g.logged || 0, why = apply(g, seat, m, random); if (!why) { g.mark = at; refill(g, random); } return why; }
   function apply(g, seat, m, random) {
     if (g.phase === 'over') return '這局已經結束';
     if (!m || !g.alive[seat]) return '你已經出局了';
@@ -424,7 +425,7 @@
   function view(g, seat) {
     const done = g.phase === 'over', { ask } = g;
     return {
-      seat, phase: g.phase, step: g.step, timer: g.timer, turn: g.turn, used: g.used, healed: g.healed, winner: g.winner,
+      seat, phase: g.phase, step: g.step, timer: g.timer, turn: g.turn, turns: g.turns, logged: g.logged, used: g.used, healed: g.healed, winner: g.winner,
       hand: g.hands[seat] ? [...g.hands[seat]] : [], counts: g.hands.map(h => h.length), gear: g.gear.map(a => [...a]),
       hp: g.hp.map(h => Math.max(0, h)), short: ask?.save === seat ? 1 - g.hp[seat] : 0, max: [...g.max], alive: [...g.alive], heat: [...g.heat], deck: g.draw.length, last: g.discard.at(-1) || null,
       chars: g.chars.map((c, i) => (g.phase !== 'pick' || i === seat ? c : null)),
@@ -505,6 +506,7 @@
     id: 'envelope', name: '過年紅包保衛戰', min: MIN, max: MAX, CARDS, TYPES, ROLES, CHARS, SETUP, TIMER_MS,
     kind, suit, rank, deck, living, wants, cover, kindOf, distance, reach, targets, playable, options, deal, act, view, waiting, bot, expire,
     // 選角色要看說明，時間給兩倍。
+    paced: true, // 電腦等出牌演完才出下一步，見 stage.js
     window: g => (!g.timer || g.phase === 'turn' || g.phase === 'over' ? 0 : g.phase === 'pick' ? TIMER_MS * 2 : TIMER_MS),
     over: g => g.phase === 'over', gain: g => g.roles.map(r => +(ROLES[r].side === g.winner))
   };

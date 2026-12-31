@@ -50,8 +50,9 @@
     schedule() {
       const { s, game } = this, playing = s.phase === 'play', ms = playing && game.window ? game.window(s.g) : 0;
       clearTimeout(this.bot);
+      const pace = playing && game.paced ? root.Stage.pace(s.g) : 0;
       const seat = playing ? game.waiting(s.g).find(i => s.players[i].bot || s.players[i].left || (!this.online(s.players[i]) && (ms || this.away.has(s.players[i].id)))) : undefined;
-      if (seat !== undefined) this.bot = setTimeout(() => this.autoPlay(seat), ms ? BOT_DELAY / 3 : BOT_DELAY);
+      if (seat !== undefined) this.bot = setTimeout(() => this.autoPlay(seat), pace ? BOT_DELAY * pace : ms ? BOT_DELAY / 3 : BOT_DELAY);
       // 同一個等待期間只計時一次，有人放行不會讓時間重算。
       const key = ms ? this.step : null;
       if (key === this.windowKey) return;
