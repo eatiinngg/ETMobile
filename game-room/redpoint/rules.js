@@ -78,7 +78,7 @@
   }
 
   (root.Games ||= {}).redpoint = {
-    id: 'redpoint', name: '撿紅點', min: 2, max: 4, HAND, TOTAL, points, total, matches, choices,
+    id: 'redpoint', name: '撿紅點', poker: true, min: 2, max: 4, HAND, TOTAL, points, total, matches, choices,
     deal, act, expire, view, bot,
     waiting: g => (g.phase === 'play' || g.phase === 'pick' ? [g.turn] : []),
     window: g => SHOW[g.phase] || 0,

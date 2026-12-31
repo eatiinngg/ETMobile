@@ -84,7 +84,7 @@
       ...def.see(g, seat), can: g.phase === 'play' && g.turn === seat ? def.can(g, seat) : [], result: g.result, ready: [...g.ready], history: g.history
     });
     return (root.Games ||= {})[def.id] = {
-      ...def, min: 1, max: 6, START, UNIT, HANDS, act, expire, view, window: time,
+      ...def, poker: true, min: 1, max: 6, START, UNIT, HANDS, act, expire, view, window: time,
       options: o => ({ hands: HANDS.includes(o?.hands) ? o.hands : 10 }),
       deal(n, random, players, opts) {
         const g = { step: 0, hand: 1, total: opts?.hands || 10, bots: Array.from({ length: n }, (_, i) => !!players?.[i]?.bot), chips: Array(n).fill(START), loans: Array(n).fill(0), last: Array(n).fill(null), history: [], winner: null };

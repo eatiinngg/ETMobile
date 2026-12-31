@@ -43,10 +43,16 @@ details ul{margin:0;padding-left:1.2em;font-size:15px;color:var(--soft)}
 details li{margin-bottom:5px}
 
 /* 房間 */
+.shelves{display:flex;gap:8px;margin-bottom:-4px}
+.shelves button{flex:1;padding:0;background:none;color:var(--soft);border-radius:0;border-bottom:3px solid #ffffff2e}
+.shelves button[aria-pressed=true]{color:#fff;border-color:var(--gold)}
 .games{display:flex;gap:8px;flex-wrap:wrap}
 .games button{flex:1;min-width:130px;border:3px solid transparent;line-height:1.25;padding:8px}
-.games button[aria-pressed=true]{border-color:var(--gold);opacity:1}
-.games small{display:block;font-weight:500;color:var(--soft)}
+.glist{display:grid;gap:6px}
+.glist button{display:flex;align-items:center;justify-content:space-between;border:3px solid transparent;padding:0 12px;text-align:left}
+:is(.games,.glist) button[aria-pressed=true]{border-color:var(--gold);opacity:1}
+.glist small{font-weight:500;color:var(--soft)}
+h2{font-size:18px;margin:14px 0 4px}
 .code{font:700 52px/1.1 Georgia,serif;letter-spacing:.1em;overflow-wrap:anywhere}
 .seats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .seats li{display:flex;align-items:center;gap:10px;min-height:52px;background:var(--deep);border-radius:12px;padding:4px 6px 4px 14px}
@@ -144,7 +150,10 @@ globalThis.Store = {
   let room = null, view = null, me = null, drawn = '', note = '', noteAt = 0, turnKey = '', lock = null;
 
   $('fan').innerHTML = Games.bigtwo.ui.fan();
-  $('rules').innerHTML = Object.values(Games).filter(g => g.ui).map(g => `<details><summary>${g.name}的規則</summary><ul>${g.ui.rules.map(r => `<li>${r}</li>`).join('')}</ul></details>`).join('');
+  // 遊戲分成兩個清單：撲克牌（poker: true）和其他遊戲。
+  const SHELVES = [['撲克牌', true], ['其他遊戲', false]], shelfOf = poker => Object.values(Games).filter(g => !!g.poker === poker);
+  let shelf = null, shelfGame = null;
+  $('rules').innerHTML = SHELVES.map(([name, poker]) => `<h2>${name}規則</h2>` + shelfOf(poker).filter(g => g.ui).map(g => `<details><summary>${g.name}</summary><ul>${g.ui.rules.map(r => `<li>${r}</li>`).join('')}</ul></details>`).join('')).join('');
 
   function home(error) {
     room = view = null; drawn = ''; app.innerHTML = '';
@@ -218,10 +227,13 @@ globalThis.Store = {
       const tag = i === v.seat ? '你' : i === 0 ? '房主' : p.bot ? '電腦' : p.on ? '' : '離線';
       return `<li><span>${esc(p.name)}</span><span class="soft">${tag}${p.score ? ' ' + p.score + ' 分' : ''}</span>${v.isHost && i ? `<button class="link" data-do="remove" data-i="${i}" aria-label="移除 ${esc(p.name)}">移除</button>` : ''}</li>`;
     }).join('');
-    const games = Object.values(Games).map(g => `<button data-do="pick" data-c="${g.id}" aria-pressed="${g === game}" ${v.isHost && g.ui ? '' : 'disabled'}>${g.name}<small>${g.ui ? `${g.min} 到 ${g.max} 人` : '製作中'}</small></button>`).join('');
+    // 預設打開現在這款遊戲所在的清單，換遊戲後跟著換。
+    if (shelfGame !== v.game) { shelfGame = v.game; shelf = !!game.poker; }
+    const games = shelfOf(shelf).map(g => `<button data-do="pick" data-c="${g.id}" aria-pressed="${g === game}" ${v.isHost && g.ui ? '' : 'disabled'}>${g.name}<small>${g.ui ? `${g.min} 到 ${g.max} 人` : '製作中'}</small></button>`).join('');
     return page(`<p class="soft">房間代碼</p><p class="code">${esc(v.code)}</p>
       <button data-do="share">${esc(note) || '把邀請連結傳給朋友'}</button>
-      <div class="games" role="group" aria-label="選遊戲">${games}</div>
+      <div class="shelves" role="group" aria-label="遊戲種類">${SHELVES.map(([name, poker]) => `<button data-do="shelf" data-c="${+poker}" aria-pressed="${poker === shelf}">${name}</button>`).join('')}</div>
+      <div class="glist" role="group" aria-label="選遊戲">${games}</div>${!!game.poker === shelf ? '' : `<p class="soft">現在選的是${game.name}</p>`}
       ${game.ui.lobby ? game.ui.lobby(v, esc) : ''}
       <ul class="seats">${seats}</ul>
       ${v.isHost ? `<div class="row"><button data-do="bot" ${n >= cap ? 'disabled' : ''}>加一個電腦</button><button class="go" data-do="deal" ${n < need ? 'disabled' : ''}>${game.ui.start || '發牌'}</button></div>
@@ -260,6 +272,7 @@ globalThis.Store = {
     bot() { room.addBot(); }, deal() { room.deal(); }, lobby() { room.lobby(); },
     remove(b) { room.remove(+b.dataset.i); },
     pick(b) { const why = room.pick(b.dataset.c); if (why) say(why); },
+    shelf(b) { shelf = b.dataset.c === '1'; draw(); },
     async share() {
       const url = location.origin + location.pathname + '#' + view.code;
       try {

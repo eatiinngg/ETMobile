@@ -2,7 +2,7 @@
 (function (root) {
   const R = root.BigTwo;
   (root.Games ||= {}).bigtwo = {
-    id: 'bigtwo', name: '大老二', min: 2, max: 4,
+    id: 'bigtwo', name: '大老二', poker: true, min: 2, max: 4,
     deal: (n, random) => ({ ...R.deal(n, random), step: 0 }),
     act(g, seat, m) {
       const cards = m.cards;
