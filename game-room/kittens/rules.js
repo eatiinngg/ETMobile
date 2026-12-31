@@ -3,7 +3,7 @@
 //
 // 流程（g.phase）：
 //   turn   輪到 g.turn 出牌或抽牌
-//   nope   有人剛出牌，等其他人出「拒絕」或放行；全部放行或時間到才結算
+//   nope   有人剛出牌，等其他人出「拒絕」或放行；全部放行或時間到（有倒數時）才結算
 //   insert g.turn 剛拆除爆炸貓，要決定插回哪裡
 //   give   被索取的 g.ask.from 要選一張給 g.turn
 //   pick   g.turn 用五張不同牌，從棄牌堆選一張
@@ -28,12 +28,15 @@
   // hand 裡有沒有 cards 全部（含重複張數）。
   const holds = (hand, cards) => { const h = [...hand]; return cards.every(c => h.includes(c) && take(h, c)); };
 
-  function deal(n, random) {
+  // 房間設定：timer 是「拒絕」要不要倒數。關掉時，等到所有人都放行或拒絕才結算。
+  const options = raw => ({ timer: raw?.timer !== false });
+
+  function deal(n, random, who, opts) {
     const rest = mix(HOLDABLE.filter(t => t !== 'defuse').flatMap(t => Array(CARDS[t].count).fill(t)), random);
     const hands = Array.from({ length: n }, () => [...rest.splice(0, 7), 'defuse']);
     const spare = n <= 3 ? 2 : CARDS.defuse.count - n;
     return {
-      phase: 'turn', step: 0, hands, alive: hands.map(() => true), turn: random(n),
+      phase: 'turn', step: 0, timer: options(opts).timer, hands, alive: hands.map(() => true), turn: random(n),
       turns: 1,          // 目前玩家還要進行幾個回合（含這一回合）
       attacked: false,   // 這些回合是不是被攻擊來的，決定再攻擊時要不要疊加
       draw: mix([...rest, ...Array(spare).fill('defuse'), ...Array(n - 1).fill('kitten')], random),
@@ -186,7 +189,7 @@
   // 某個座位看得到的部分。別人的手牌、牌堆順序、別人偷看的結果都不能放進來。
   function view(g, seat) {
     return {
-      seat, phase: g.phase, step: g.step, hand: g.hands[seat] ? [...g.hands[seat]] : [], counts: g.hands.map(h => h.length), alive: [...g.alive],
+      seat, phase: g.phase, step: g.step, timer: g.timer !== false, hand: g.hands[seat] ? [...g.hands[seat]] : [], counts: g.hands.map(h => h.length), alive: [...g.alive],
       turn: g.turn, turns: g.turns, attacked: g.attacked, deck: g.draw.length,
       kittens: others(g, -1).length - (g.phase === 'insert' ? 2 : 1), // 牌堆裡的爆炸貓永遠比存活人數少一張
       discard: [...g.discard], pending: g.pending && { ...g.pending, ok: [...g.pending.ok] }, ask: g.ask && { ...g.ask },
@@ -241,8 +244,8 @@
 
   const api = {
     id: 'kittens', name: '爆炸貓', min: 2, max: 5, CARDS, HOLDABLE, NOPE_MS, classify, check, needsTarget,
-    deal, act, view, waiting, bot,
-    window: g => (g.phase === 'nope' ? NOPE_MS : 0), expire: resolve,
+    options, deal, act, view, waiting, bot,
+    window: g => (g.phase === 'nope' && g.timer !== false ? NOPE_MS : 0), expire: resolve,
     over: g => g.phase === 'over', gain: g => g.hands.map((_, i) => +(i === g.winner))
   };
   if (typeof module !== 'undefined') module.exports = api; else (root.Games ||= {}).kittens = api;

@@ -57,6 +57,13 @@ g = game(['skip', 'cat1', 'cat1']);
 play(g, 0, 'skip'); assert(K.window(g) > 0); K.expire(g, first); assert.equal(g.turn, 1); assert.equal(K.window(g), 0);
 no(g, 2, { type: 'nope' });
 
+// 不倒數：不會到期，大家都回應完才結算
+assert.deepEqual([undefined, {}, { timer: 'x' }, { timer: false }].map(o => K.options(o).timer), [true, true, true, false]);
+g = { ...game(['skip', 'nope', 'cat1']), timer: false };
+play(g, 0, 'skip'); assert.equal(K.window(g), 0); assert.equal(K.view(g, 1).timer, false);
+ok(g, 2, { type: 'ok' }); assert.equal(g.phase, 'nope'); ok(g, 1, { type: 'ok' }); assert.equal(g.turn, 1);
+assert.equal(K.deal(3, random, [], { timer: false }).timer, false); assert.equal(K.deal(3, random).timer, true);
+
 // 索取
 g = game(['favor favor', 'cat1 defuse', '']);
 no(g, 0, { type: 'play', cards: ['favor'] }); no(g, 0, { type: 'play', cards: ['favor'], target: 0 }); no(g, 0, { type: 'play', cards: ['favor'], target: 2 });
