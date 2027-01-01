@@ -1,0 +1,42 @@
+/* 31 點。點數標籤和扣分顏色用 ../casino/style.css，房間設定的勾選用 ../kittens/style.css */
+.to-foes{flex:none;display:grid;gap:6px;padding:0 10px;justify-content:center;grid-template-columns:repeat(6,minmax(0,76px));--w:38px}
+.to-foes .foe{grid-column:span 2;max-width:none;padding:4px 4px 3px;border-width:2px;transition:opacity .3s}
+.to-foes.n1 .foe{grid-column:2/span 4}.to-foes.n1{--w:54px}
+.to-foes:is(.n2,.n4) .foe{grid-column:span 3}
+.to-foes.n5 .foe:nth-child(4){grid-column:2/span 2}
+.to-foes:is(.n4,.n5){--w:30px;gap:5px}
+.to .foe.knock:not(.turn){border-color:#ff9d92}
+.to .foe.out{opacity:.45}
+.to .foe .st{min-height:19px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.to-hand{display:flex;justify-content:center;min-height:calc(var(--w)*1.42);margin:3px 0}
+.to-hand .card+.card{margin-left:calc(var(--w)*-.22)}
+.to .foe .to-hand .card{font-size:calc(var(--w)*.46)}
+.to .dim{filter:brightness(.62)}
+.to .foe .cz-pt{font-size:12px;padding:0 7px}
+.to-coins{display:inline-flex;gap:4px;vertical-align:middle}
+.to-coins i{width:13px;height:13px;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 2px #b8860b}
+.to-coins .none{background:none;box-shadow:inset 0 0 0 2px #ffffff4d}
+.to-coins .lost{background:var(--red);box-shadow:inset 0 0 0 2px #ff9d92}
+.to .foe.turn .to-coins i:not(.none){background:#1c1600;box-shadow:none}.to .foe.turn .to-coins .none{box-shadow:inset 0 0 0 2px #1c160066}
+.to-mid{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 10px;min-height:128px}
+.to-piles{display:flex;gap:18px;align-items:flex-end;justify-content:center;--w:62px}
+.to-pile{display:grid;justify-items:center;gap:5px;font-size:12px;color:var(--soft);white-space:nowrap}
+.to-none{width:var(--w);height:calc(var(--w)*1.42);border:2px dashed #ffffff4d;border-radius:8px}
+.to-spare .to-hand{margin:0}.to-spare .to-hand .card+.card{margin-left:calc(var(--w)*-.42)}
+.to .card.can{box-shadow:0 0 0 3px var(--gold),0 0 14px #ffd23f80}
+.to button.card:disabled{opacity:1}
+.to-said{font-size:15px;color:var(--soft);text-align:center}
+.to-end{text-align:center}.to-end p{font-size:20px;font-weight:800;line-height:1.4;padding:8px 18px;border-radius:14px;background:#0000004d}
+.to-end small{color:var(--soft);font-size:14px}
+.to-own{display:flex;align-items:center;justify-content:center;gap:6px;padding-top:16px;--w:min(66px,16.5vw)}
+.to-own .card{transition:transform .12s}
+.to-own .card.in::after{content:"";position:absolute;left:12%;right:12%;top:-8px;height:4px;border-radius:2px;background:var(--gold)}
+.to-own .card.on{transform:translateY(-10px);box-shadow:0 0 0 3px #ff9d92}.to-own .card.on::after{display:none}
+.to-own .card.stuck{filter:brightness(.72)}
+.to-side{min-width:84px;display:grid;justify-items:center;gap:6px;font-size:16px;line-height:1.25;text-align:center}
+.to .acts .ok{background:var(--green)}.to .acts .red{background:var(--red)}
+.to .acts button{padding:0 2px}.to .acts [data-do=take]{flex:1.5}
+@media(max-width:350px){.to-side{min-width:66px;font-size:14px}.to .acts{gap:5px}.to .acts button{font-size:13px}.to-piles{gap:10px}}
+@media(max-height:740px){.to-foes{--w:33px}.to-foes.n1{--w:46px}.to-foes:is(.n4,.n5){--w:25px}.to-foes .foe{padding-block:2px 1px}.to-mid{min-height:112px;padding-block:4px;gap:5px}.to-piles{--w:52px}.to-own{--w:min(56px,16vw)}}
+@media(max-height:620px){.to-foes{--w:25px;gap:4px}.to-foes.n1{--w:38px}.to-foes:is(.n4,.n5){--w:20px;gap:3px}.to-hand{margin:1px 0}.to .foe strong{font-size:13px;line-height:1.2}.to-foes .foe{padding-block:1px 0}.to .foe .st{min-height:15px;line-height:15px;font-size:12px}.to .foe .cz-pt{font-size:11px;line-height:1.3}.to-coins i{width:10px;height:10px}
+.to-mid{min-height:74px;padding-block:0;gap:0}.to-piles{--w:40px}.to-pile{gap:2px;font-size:11px}.to-said{font-size:13px}.to-end p{font-size:16px;padding:4px 12px}.to-own{--w:44px;padding-top:12px}.to .acts{margin-top:6px}}
