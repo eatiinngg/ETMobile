@@ -24,8 +24,10 @@
   const namer = (v, esc) => i => (i === v.seat ? '你' : ` ${esc(v.players[i].name)} `);
 
   // path：選到的路線。to、dump、hold：每份原料放哪杯、哪幾杯倒掉、哪幾杯先不出。sheet：打開的視窗。
-  let path = [], me = null, to = [], dump = [], hold = [], pick = 0, sheet = null, logOpen = false, step = null, walk = null, top = 0;
-  const reset = g => { path = []; me = null; to = g ? g.tokens.map(() => null) : []; dump = []; hold = []; pick = 0; };
+  // past：倒原料時每一步之前的樣子，給「退一步」用。
+  let path = [], me = null, to = [], dump = [], hold = [], pick = 0, past = [], sheet = null, logOpen = false, step = null, walk = null, top = 0;
+  const reset = g => { path = []; me = null; to = g ? g.tokens.map(() => null) : []; dump = []; hold = []; pick = 0; past = []; };
+  const save = () => { past.push({ to: [...to], dump: [...dump], hold: [...hold], pick }); };
   const mine = g => g.turn === g.seat && g.phase !== 'end';
   const who = g => me ?? g.meeples.findIndex(m => m.by === g.seat);
   // 目前暫放的結果。
@@ -100,7 +102,7 @@
     }
     if (g.tokens.length && to[pick] == null) return `點杯子，把${ITEMS[g.tokens[pick]]}放進去`;
     const out = setting(g) ? 0 : C.matches(g.orders[g.seat], cupsNow(g), hold).filter(Boolean).length;
-    return out ? `可以完成 ${out} 張訂單` : '原料都放好了';
+    return out ? `可以完成 ${out} 張訂單` : '都放好了，點原料可以收回';
   }
 
   function controls(v) {
@@ -113,8 +115,8 @@
     }
     const all = to.every(x => x != null);
     return {
-      tray: g.tokens.map((k, i) => `<button class="tk${i === pick && to[i] == null ? ' sel' : ''}${to[i] != null ? ' used' : ''}" data-do="token" data-c="${i}" ${to[i] == null ? '' : 'disabled'} aria-label="${ITEMS[k]}${to[i] == null ? '' : to[i] < 0 ? '，不要了' : `，在第 ${to[i] + 1} 杯`}">${svg(k)}${to[i] === -1 ? '<b>✕</b>' : ''}</button>`).join(''),
-      acts: `${btn('redo', '重放', free && (to.some(x => x != null) || dump.length || hold.length))}${btn('toss', '這份不要', free && !all)}${btn('pour', setting(g) ? '放好了' : C.matches(g.orders[g.seat], cupsNow(g), hold).some(Boolean) ? '出杯' : '結束回合', free && all, 'go')}`
+      tray: g.tokens.map((k, i) => `<button class="tk${i === pick && to[i] == null ? ' sel' : ''}${to[i] != null ? ' used' : ''}" data-do="token" data-c="${i}" ${free ? '' : 'disabled'} aria-label="${ITEMS[k]}${to[i] == null ? '' : `，${to[i] < 0 ? '不要了' : `在第 ${to[i] + 1} 杯`}，點一下收回`}">${svg(k)}${to[i] === -1 ? '<b>✕</b>' : ''}</button>`).join(''),
+      acts: `${btn('undo', '退一步', free && past.length)}${btn('toss', '這份不要', free && !all)}${btn('pour', setting(g) ? '放好了' : C.matches(g.orders[g.seat], cupsNow(g), hold).some(Boolean) ? '出杯' : '結束回合', free && all, 'go')}`
     };
   }
 
@@ -213,21 +215,27 @@
       swap(ctx) { const g = ctx.view.g, own = g.meeples.flatMap((m, i) => (m.by === g.seat ? [i] : [])); me = own.find(i => i !== who(g)); path = []; ctx.clear(); },
       put(ctx) { ctx.send({ type: 'place', cell: path[0] }); },
       go(ctx) { ctx.send({ type: 'move', me: who(ctx.view.g), path }); },
-      token(ctx, b) { pick = +b.dataset.c; ctx.clear(); },
+      // 點還沒放的是選它，點放過的是只收回這一份。
+      token(ctx, b) {
+        pick = +b.dataset.c;
+        if (to[pick] !== null) { save(); const i = to[pick]; to[pick] = null; hold = hold.filter(x => x !== i); }
+        ctx.clear();
+      },
       cup(ctx, b) {
         const g = ctx.view.g, i = +b.dataset.c;
         if (to[pick] !== null) return;
         if (cupsNow(g)[i].length >= CUP_MAX) return ctx.say(`一杯最多放 ${CUP_MAX} 份，先倒掉`);
-        to[pick] = i; hold = hold.filter(x => x !== i); advance(); ctx.clear();
+        save(); to[pick] = i; hold = hold.filter(x => x !== i); advance(); ctx.clear();
       },
-      toss(ctx) { to[pick] = -1; advance(); ctx.clear(); },
+      toss(ctx) { save(); to[pick] = -1; advance(); ctx.clear(); },
       dump(ctx, b) {
         const i = +b.dataset.c;
+        save();
         if (ctx.view.g.cups[ctx.view.seat][i].length && !dump.includes(i)) dump.push(i);
         to = to.map(x => (x === i ? null : x)); hold = hold.filter(x => x !== i); advance(); ctx.clear();
       },
-      hold(ctx, b) { const i = +b.dataset.c; hold = hold.includes(i) ? hold.filter(x => x !== i) : [...hold, i]; ctx.clear(); },
-      redo(ctx) { reset(ctx.view.g); ctx.clear(); },
+      hold(ctx, b) { const i = +b.dataset.c; save(); hold = hold.includes(i) ? hold.filter(x => x !== i) : [...hold, i]; ctx.clear(); },
+      undo(ctx) { if (past.length) ({ to, dump, hold, pick } = past.pop()); ctx.clear(); },
       pour(ctx) { ctx.send({ type: 'pour', to, dump, hold }); },
       ups(ctx) { sheet = 'ups'; ctx.draw(); },
       up(ctx, b) { sheet = null; ctx.send({ type: 'up', k: b.dataset.c }); ctx.draw(); },
