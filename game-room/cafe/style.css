@@ -64,7 +64,7 @@
 .tray small{font-size:14px;color:var(--soft)}
 .tk{min-height:0;width:42px;height:42px;padding:0;border-radius:50%;background:#fff6e2;display:grid;place-items:center;font-size:26px;position:relative;border:3px solid transparent}
 span.tk{width:32px;height:32px;font-size:20px;border:0}
-.tk.sel{border-color:var(--gold);box-shadow:0 0 0 2px #0d3233,0 0 0 5px var(--gold)}.tk.used{opacity:.3}
+.tk.sel{border-color:var(--gold);box-shadow:0 0 0 2px #0d3233,0 0 0 5px var(--gold)}.tk.used{opacity:.45}
 .tk b{position:absolute;color:#b3121d;font-size:26px}
 .cafe .acts{margin:0 auto;width:100%;flex:none}.cafe .acts button{background:#256466}.cafe .acts .go{background:var(--gold)}.cafe .acts .hey{box-shadow:inset 0 0 0 2px var(--gold)}
 .cf-ask{position:fixed;inset:0;z-index:5;background:#05201fc9;display:flex;align-items:flex-end;justify-content:center}
